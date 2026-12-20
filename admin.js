@@ -45,6 +45,7 @@ function openPanel() {
   $('saveToken').addEventListener('click', saveToken);
   $('ghToken').addEventListener('keydown', e => { if (e.key === 'Enter') saveToken(); });
   showTokenState();
+  initPriceForm();
   initMailTest();
 }
 
@@ -171,9 +172,81 @@ function replaceFullDates(text) {
   return text.replace(re, renderCodeText());
 }
 
+// 把 data.js 里各房型的 weekday / weekend 价格换成新数
+function replacePrices(text, prices) {
+  let out = text;
+  Object.keys(prices).forEach(key => {
+    const re = new RegExp("(key: '" + key + "'[\\s\\S]*?price: \\{ weekday: )\\d+(, weekend: )\\d+");
+    if (!re.test(out)) throw new Error('NOT_FOUND_PRICE');
+    out = out.replace(re, (m, a, b) => a + prices[key].weekday + b + prices[key].weekend);
+  });
+  return out;
+}
+
+function ghHeaders() {
+  return {
+    'Authorization': 'Bearer ' + getToken(),
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+}
+
+function ghApi() {
+  return `https://api.github.com/repos/${REPO}/contents/${FILE}`;
+}
+
+// 读线上 data.js → 改 → 提交，成功/无变化都走 onDone
+async function commitData(transform, buildMessage, onDone) {
+  if (!getToken()) throw new Error('NO_TOKEN');
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const g = await fetch(`${ghApi()}?ref=${BRANCH}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
+    if (g.status === 401) throw new Error('TOKEN_BAD');
+    if (g.status === 404) throw new Error('NO_REPO');
+    if (!g.ok) throw new Error('GET_' + g.status);
+
+    const info = await g.json();
+    const oldText = b64decode(info.content);
+    const newText = transform(oldText);
+    if (newText === oldText) { onDone({ unchanged: true }); return; }
+
+    const p = await fetch(ghApi(), {
+      method: 'PUT',
+      headers: ghHeaders(),
+      body: JSON.stringify({
+        message: buildMessage(),
+        content: b64encode(newText),
+        sha: info.sha,
+        branch: BRANCH
+      })
+    });
+
+    if (p.status === 409 && attempt === 0) continue; // 别人刚改过，重读再试
+    if (p.status === 401) throw new Error('TOKEN_BAD');
+    if (p.status === 403 || p.status === 404) throw new Error('NO_PERM');
+    if (!p.ok) throw new Error('PUT_' + p.status);
+
+    const done = await p.json();
+    onDone({ unchanged: false, url: done.commit && done.commit.html_url ? done.commit.html_url : '' });
+    return;
+  }
+  throw new Error('CONFLICT');
+}
+
+function friendlyError(msg) {
+  if (msg === 'NO_TOKEN') return '先在上面填一次 GitHub 令牌，填完就能一键保存了。';
+  if (msg === 'TOKEN_BAD') return '令牌无效或已过期。去 GitHub 重新生成一个，粘到上面再保存。';
+  if (msg === 'NO_REPO' || msg === 'NO_PERM') return '这个令牌没有改这个仓库的权限。生成令牌时要把 <b>repo</b> 勾上。';
+  if (msg === 'CONFLICT') return '网站文件正好被别人改了，请再点一次。';
+  if (msg === 'NOT_FOUND') return '网站上没找到 fullDates 这一段，可能被改坏了。用下面的备用办法看一眼 data.js。';
+  if (msg === 'NOT_FOUND_PRICE') return '网站上没找到价格那几行，可能被改坏了。用下面的备用办法看一眼 data.js。';
+  if (msg.indexOf('GET_') === 0 || msg.indexOf('PUT_') === 0) return 'GitHub 那边拒绝了（' + msg + '）。等一会儿再点一次。';
+  if (msg.indexOf('Failed to fetch') > -1 || msg.indexOf('NetworkError') > -1) return '连不上 GitHub，检查一下网络，再点一次。';
+  return '保存失败：' + msg;
+}
+
 async function saveToSite() {
-  const token = getToken();
-  if (!token) {
+  if (!getToken()) {
     $('tokenBox').open = true;
     setMsg('先在上面填一次 GitHub 令牌，填完就能一键保存了。', 'err');
     $('ghToken').focus();
@@ -186,72 +259,97 @@ async function saveToSite() {
   btn.textContent = '正在保存…';
   setMsg('正在保存，请稍等…', 'busy');
 
-  const api = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
-  const headers = {
-    'Authorization': 'Bearer ' + token,
-    'Accept': 'application/vnd.github+json',
-    'Content-Type': 'application/json'
-  };
-
+  const nights = selected.size;
   try {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const g = await fetch(`${api}?ref=${BRANCH}&t=${Date.now()}`, { headers, cache: 'no-store' });
-      if (g.status === 401) throw new Error('TOKEN_BAD');
-      if (g.status === 404) throw new Error('NO_REPO');
-      if (!g.ok) throw new Error('GET_' + g.status);
-
-      const info = await g.json();
-      const oldText = b64decode(info.content);
-      const newText = replaceFullDates(oldText);
-      if (newText === oldText) {
-        setMsg('网站上已经是这些日期了，不用重复保存。', 'ok');
-        return;
-      }
-
-      const nights = selected.size;
-      const msg = nights
+    await commitData(
+      replaceFullDates,
+      () => nights
         ? `标满房：共 ${nights} 天（${compress(selected).join('、')}）`
-        : '标满房：清空，全部日期恢复接单';
-
-      const p = await fetch(api, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({
-          message: msg,
-          content: b64encode(newText),
-          sha: info.sha,
-          branch: BRANCH
-        })
-      });
-
-      if (p.status === 409 && attempt === 0) continue; // 别人刚改过，重读一次再试
-      if (p.status === 401) throw new Error('TOKEN_BAD');
-      if (p.status === 403 || p.status === 404) throw new Error('NO_PERM');
-      if (!p.ok) throw new Error('PUT_' + p.status);
-
-      const done = await p.json();
-      const url = done.commit && done.commit.html_url ? done.commit.html_url : '';
-      setMsg(
-        (nights ? `已保存：${nights} 天标为满房。` : '已保存：满房日期已清空。') +
-        '约 1 分钟后网站生效（顾客刷新就能看到）。' +
-        (url ? ` <a href="${url}" target="_blank" rel="noopener">看这次修改记录</a>` : ''),
-        'ok'
-      );
-      return;
-    }
-    setMsg('保存失败：网站文件正好被别人改了，请再点一次。', 'err');
+        : '标满房：清空，全部日期恢复接单',
+      res => {
+        if (res.unchanged) { setMsg('网站上已经是这些日期了，不用重复保存。', 'ok'); return; }
+        setMsg(
+          (nights ? `已保存：${nights} 天标为满房。` : '已保存：满房日期已清空。') +
+          '约 1 分钟后网站生效（顾客刷新就能看到）。' +
+          (res.url ? ` <a href="${res.url}" target="_blank" rel="noopener">看这次修改记录</a>` : ''),
+          'ok'
+        );
+      }
+    );
   } catch (e) {
-    const m = String(e && e.message || e);
-    let text = '保存失败：' + m;
-    if (m === 'TOKEN_BAD') text = '令牌无效或已过期。去 GitHub 重新生成一个，粘到上面再保存。';
-    else if (m === 'NO_REPO' || m === 'NO_PERM') text = '这个令牌没有改这个仓库的权限。生成令牌时要把 <b>repo</b> 勾上。';
-    else if (m === 'NOT_FOUND') text = '网站上没找到 fullDates 这一段，可能被改坏了。先用下面的备用办法看一眼 data.js。';
-    else if (m.indexOf('GET_') === 0 || m.indexOf('PUT_') === 0) text = 'GitHub 那边拒绝了（' + m + '）。等一会儿再试，或用下面的备用办法。';
-    else if (m.indexOf('Failed to fetch') > -1 || m.indexOf('NetworkError') > -1) text = '连不上 GitHub，检查一下手机网络，再点一次。';
-    setMsg(text, 'err');
+    setMsg(friendlyError(String(e && e.message || e)), 'err');
   } finally {
     btn.disabled = false;
     btn.textContent = idle;
+  }
+}
+
+/* ---------- 改价格 ---------- */
+function initPriceForm() {
+  [['twin', 'p-twin'], ['quad', 'p-quad']].forEach(([key, prefix]) => {
+    const t = ROOM_TYPES.filter(x => x.key === key)[0];
+    if (!t) return;
+    $(prefix + '-wd').value = t.price.weekday;
+    $(prefix + '-we').value = t.price.weekend;
+  });
+  $('savePrice').addEventListener('click', savePrice);
+}
+
+function setPriceMsg(html, kind) {
+  const el = $('priceMsg');
+  el.className = 'ghmsg' + (kind ? ' ' + kind : '');
+  el.innerHTML = html;
+}
+
+async function savePrice() {
+  const btn = $('savePrice');
+  const prices = {};
+  const names = { twin: '2 人间', quad: '4 人间' };
+
+  for (const key of ['twin', 'quad']) {
+    const prefix = key === 'twin' ? 'p-twin' : 'p-quad';
+    const wd = Number($(prefix + '-wd').value);
+    const we = Number($(prefix + '-we').value);
+    if (!Number.isFinite(wd) || !Number.isFinite(we) || wd < 1 || we < 1 || wd > 9999 || we > 9999 || wd % 1 || we % 1) {
+      setPriceMsg(names[key] + '的价格要填 1–9999 之间的整数。', 'err');
+      return;
+    }
+    if (we < wd) {
+      setPriceMsg(names[key] + '的周末价不能比平日价低。', 'err');
+      return;
+    }
+    prices[key] = { weekday: wd, weekend: we };
+  }
+
+  if (!getToken()) {
+    $('tokenBox').open = true;
+    setPriceMsg('先在上面第 2 步填一次 GitHub 令牌，填完就能一键保存。', 'err');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = '正在保存…';
+  setPriceMsg('正在保存，请稍等…', 'busy');
+
+  try {
+    await commitData(
+      text => replacePrices(text, prices),
+      () => `改价格：2 人间 ${prices.twin.weekday}/${prices.twin.weekend}，4 人间 ${prices.quad.weekday}/${prices.quad.weekend}`,
+      res => {
+        if (res.unchanged) { setPriceMsg('网站上已经是这个价格了，不用重复保存。', 'ok'); return; }
+        setPriceMsg(
+          `已保存：2 人间 ¥${prices.twin.weekday}/¥${prices.twin.weekend}，4 人间 ¥${prices.quad.weekday}/¥${prices.quad.weekend}（平日/周末，每人每晚）。` +
+          '约 1 分钟后网站生效。' +
+          (res.url ? ` <a href="${res.url}" target="_blank" rel="noopener">看这次修改记录</a>` : ''),
+          'ok'
+        );
+      }
+    );
+  } catch (e) {
+    setPriceMsg(friendlyError(String(e && e.message || e)), 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '保存价格到网站（自动）';
   }
 }
 
