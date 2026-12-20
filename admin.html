@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>老板设置 · 立民渔家院</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <style>
   .admin{padding:28px 0 80px}
   .lead{color:var(--ink-2);font-size:14px;margin:0 0 22px}
@@ -93,7 +93,14 @@
   </div>
 
   <div class="step">
-    <h3><i>3</i>备用办法：手动复制粘贴</h3>
+    <h3><i>3</i>测试邮件通知</h3>
+    <p class="small">点一下，看订单邮件能不能正常发到 <b id="mailAddr">—</b>。第一次用要先去邮箱点激活链接，之后每笔预订都会有邮件。</p>
+    <button class="btn" id="testMail" type="button">发一封测试邮件</button>
+    <p class="ghmsg" id="mailMsg"></p>
+  </div>
+
+  <div class="step">
+    <h3><i>4</i>备用办法：手动复制粘贴</h3>
     <p class="small">一键保存用不了的时候，用这个老办法。</p>
     <div class="code" id="code"></div>
     <button class="btn" id="copyBtn" type="button">复制代码</button>
@@ -114,7 +121,7 @@
   <p style="text-align:center;margin-top:26px"><a href="index.html" style="color:var(--ink-2);font-size:13px">← 回到订房页</a></p>
 </div>
 
-<script src="data.js?v=4"></script>
-<script src="admin.js?v=4"></script>
+<script src="data.js?v=5"></script>
+<script src="admin.js?v=5"></script>
 </body>
 </html>

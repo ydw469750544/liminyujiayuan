@@ -322,9 +322,10 @@ function onSubmit(e) {
 
   $('orderBox').textContent = text;
   $('orderBox').dataset.text = text;
-  $('successMsg').textContent = CONFIG.phone
-    ? `申请已经发到老板手机上了，老板会尽快打给您确认。确认后房间才保留，着急可以直接打 ${CONFIG.phone}。`
-    : '申请已经发到老板手机上了，老板会尽快联系您确认。确认后房间才保留。';
+  $('successMsg').textContent = '申请已记录，订单号 ' + id + '。老板会尽快打电话跟您确认，确认后房间才保留。' +
+    (CONFIG.phone ? '着急可以直接打 ' + CONFIG.phone + '。' : '');
+  $('mailNote').hidden = true;
+  $('mailNote').textContent = '';
 
   // 有配置邮箱接口就顺手发一份，失败了不影响顾客看到订单
   if (CONFIG.formEndpoint) {
@@ -344,7 +345,19 @@ function onSubmit(e) {
         手机: phone,
         备注: remark || '无'
       })
-    }).catch(() => {});
+    })
+      .then(r => r.json())
+      .then(res => {
+        const ok = res && String(res.success).toLowerCase() === 'true';
+        const el = $('mailNote');
+        if (!el) return;
+        el.hidden = false;
+        el.textContent = ok
+          ? '老板的邮箱已经收到这份申请。'
+          : '邮箱通知暂未生效（老板要去邮箱点一下激活链接），请以电话确认为准。';
+        if (!ok) el.style.color = 'var(--full)';
+      })
+      .catch(() => {});
   }
   $('bookForm').hidden = true;
   $('success').hidden = false;

@@ -45,6 +45,65 @@ function openPanel() {
   $('saveToken').addEventListener('click', saveToken);
   $('ghToken').addEventListener('keydown', e => { if (e.key === 'Enter') saveToken(); });
   showTokenState();
+  initMailTest();
+}
+
+/* ---------- 邮件通知自检 ---------- */
+function initMailTest() {
+  const m = String(CONFIG.formEndpoint || '').match(/ajax\/([^/?#]+)/);
+  const addr = $('mailAddr');
+  if (addr) addr.textContent = m ? decodeURIComponent(m[1]) : '（还没填邮箱）';
+
+  const btn = $('testMail');
+  if (!btn) return;
+  btn.addEventListener('click', async () => {
+    if (!CONFIG.formEndpoint) {
+      setMailMsg('还没配置邮箱，先在 data.js 里填 formEndpoint。', 'err');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '正在发…';
+    setMailMsg('正在发，请稍等…', 'busy');
+    try {
+      const r = await fetch(CONFIG.formEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: '测试：立民渔家院订单通知',
+          类型: '这是老板在后台点的测试邮件',
+          时间: new Date().toLocaleString('zh-CN')
+        })
+      });
+      const t = await r.text();
+      let data = {};
+      try { data = JSON.parse(t); } catch (e) {}
+      const ok = String(data.success).toLowerCase() === 'true';
+      if (ok) {
+        setMailMsg('发送成功，去收件箱（和垃圾邮件）看看，应该有一封「测试：立民渔家院订单通知」。', 'ok');
+      } else {
+        const msg = String(data.message || t || '').slice(0, 300);
+        const needActivate = /activat/i.test(msg);
+        setMailMsg(
+          needActivate
+            ? '还没激活：FormSubmit 已经往这个邮箱发了激活邮件，去收件箱（含垃圾邮件）找到它，点里面的 <b>Activate Form</b>，再回来点一次这个按钮。'
+            : '发送失败：' + (msg || '未知原因，等一会儿再试。'),
+          'err'
+        );
+      }
+    } catch (e) {
+      setMailMsg('连不上邮件服务（' + String(e.message || e).slice(0, 80) + '），检查网络后再试。', 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '发一封测试邮件';
+    }
+  });
+}
+
+function setMailMsg(html, kind) {
+  const el = $('mailMsg');
+  if (!el) return;
+  el.className = 'ghmsg' + (kind ? ' ' + kind : '');
+  el.innerHTML = html;
 }
 
 /* ---------- 一键保存到 GitHub ---------- */
