@@ -317,6 +317,16 @@ function getToken() {
 }
 
 function showTokenState() {
+  if (CLOUD_ON) {
+    const tb = $('tokenBox');
+    if (tb) tb.style.display = 'none';
+    const sm = $('stepManual');
+    if (sm) sm.style.display = 'none';
+    const ts = $('tokenState');
+    if (ts) ts.textContent = '已启用云端同步，不用令牌。';
+    $('saveBtn').textContent = '保存到网站（自动）';
+    return;
+  }
   const has = !!getToken();
   $('tokenState').textContent = has
     ? '令牌已保存，可以直接用「保存到网站」了。想换新令牌就在上面粘一个再保存。'

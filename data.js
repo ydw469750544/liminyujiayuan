@@ -12,15 +12,14 @@ const CONFIG = {
     '2026-12-30',
   ],
 
-  /* ========== 云库存（可选，填上就自动共享） ==========
-     填了下面三项：所有顾客看到的是同一份真实余量，谁订走一间，别人那边立刻少一间；
-                   老板在后台标满房也不用改文件、不用令牌，手机上点了就生效。
-     不填（留空）：照旧用上面的 fullDates + 申请制，功能不受影响。
-     怎么填：见我给你的那几条注册步骤，把 App ID / App Key 复制进来即可。 */
+  /* ========== 云库存（已开通：腾讯云开发 CloudBase 免费版） ==========
+     作用：所有顾客看到的是同一份真实余量，谁订走一间，别人那边立刻少一间；
+           老板在后台标满房也不用改文件、不用令牌，手机上点了就生效。
+     下面三项别删：删了（或留空）就自动退回「fullDates + 申请制」的老方式。 */
   cloud: {
-    endpoint: 'https://api.leancloud.cn/1.1',
-    appId: '',
-    appKey: ''
+    envId: 'liminyujiayuan-d9gsqry7y142c1163',
+    region: 'ap-shanghai',
+    accessKey: 'eyJhbGciOiJSUzI1NiIsImtpZCI6IjE5YzJkODEwLTY0MTItNGNjOC05YjIxLTJjOTliMjgxOTgyYiJ9.eyJpc3MiOiJodHRwczovL2xpbWlueXVqaWF5dWFuLWQ5Z3Nxcnk3eTE0MmMxMTYzLmFwLXNoYW5naGFpLnRjYi1hcGkudGVuY2VudGNsb3VkYXBpLmNvbSIsInN1YiI6ImFub24iLCJhdWQiOiJsaW1pbnl1amlheXVhbi1kOWdzcXJ5N3kxNDJjMTE2MyIsImV4cCI6NDEwMTQ1MDc0MSwiaWF0IjoxNzk3NzY3NTQxLCJub25jZSI6IjR0TElyYVp1U2I2ekY1ZkZnMUlYTmciLCJhdF9oYXNoIjoiNHRMSXJhWnVTYjZ6RjVmRmcxSVhOZyIsIm5hbWUiOiJBbm9ueW1vdXMiLCJzY29wZSI6ImFub255bW91cyIsInByb2plY3RfaWQiOiJsaW1pbnl1amlheXVhbi1kOWdzcXJ5N3kxNDJjMTE2MyIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.Fl5G9cH4thkz8QDYPkrAHSQ4DpTLDaQiVIgvQfBm8K_znFOh9L8dmCvmrkJq2GqtEN0EGUQgQFV57xlsGKv1t4nBGAZ91RHMUJGDAgN_Uo4nM6if__IfniHMyfIlYqfqYlAOk9ok8Fh2AhPJp-j-aMAJnKhvMLpICUkKIJUULBdr4jXhcj2AkOsCBuutEbkzRp9sTfmjRSbMkHMmCSX6hxgYYPqa8wRHDdKOQUD8pStL5nxbSR12sKTUM0CP3GhbQ7o_cJDWddHSwrcURiy4uEgNl03dXRXjbpXLHcChKe69BQfXGKW15plTQBbhxremKmEShBRdqMMsTrW07Y7x9w'
   },
 
   name: '立民渔家院',

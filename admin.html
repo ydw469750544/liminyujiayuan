@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>老板设置 · 立民渔家院</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=16">
 <style>
   .admin{padding:28px 0 80px}
   .lead{color:var(--ink-2);font-size:14px;margin:0 0 22px}
@@ -105,7 +105,7 @@
 
   <div class="step">
     <h3><i>2</i>一键保存到网站</h3>
-    <p class="small">点下面这个按钮，网站上的满房日期就自动改好了，不用复制、不用打开 GitHub。大约 1 分钟后生效。</p>
+    <p class="small" id="saveHint">点下面这个按钮，满房日期就同步到云端，全国访客刷新就能看到，几秒钟生效。</p>
     <button class="btn primary block" id="saveBtn" type="button">保存到网站（自动）</button>
     <p class="ghmsg" id="ghMsg"></p>
 
@@ -185,7 +185,7 @@
     <p class="ghmsg" id="mailMsg"></p>
   </div>
 
-  <div class="step">
+  <div class="step" id="stepManual">
     <h3><i>6</i>备用办法：手动复制粘贴</h3>
     <p class="small">一键保存用不了的时候，用这个老办法。</p>
     <div class="code" id="code"></div>
@@ -207,8 +207,9 @@
   <p style="text-align:center;margin-top:26px"><a href="index.html" style="color:var(--ink-2);font-size:13px">← 回到订房页</a></p>
 </div>
 
-<script src="data.js?v=14"></script>
-<script src="cloud.js?v=14"></script>
-<script src="admin.js?v=14"></script>
+<script src="https://static.cloudbase.net/cloudbase-js-sdk/3.11.4/cloudbase.full.js"></script>
+<script src="data.js?v=16"></script>
+<script src="cloud.js?v=16"></script>
+<script src="admin.js?v=16"></script>
 </body>
 </html>
