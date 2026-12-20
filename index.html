@@ -9,7 +9,7 @@
 <meta property="og:title" content="立民渔家院 · 在线预订">
 <meta property="og:description" content="辽宁葫芦岛绥中县小李村，住宿含三餐，支持在线预订。">
 <meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -22,6 +22,14 @@
       <a class="btn primary" href="#book">填预订申请</a>
       <a class="btn ghost" id="callBtn" href="tel:" hidden>打电话</a>
     </div>
+
+    <a class="qr-card hero-qr" id="heroQr" href="wechat-qr.png" target="_blank" rel="noopener" hidden>
+      <img id="heroQrImg" alt="老板微信二维码" width="88" height="88">
+      <span class="qr-txt">
+        <b>微信扫码，直接问老板</b>
+        <small id="heroQrId"></small>
+      </span>
+    </a>
   </div>
 </header>
 
@@ -110,6 +118,18 @@
         <p id="successMsg"></p>
         <p id="mailNote" class="note" hidden></p>
         <div class="order-box" id="orderBox"></div>
+
+        <div class="qr-block" id="wechatBox" hidden>
+          <a class="qr-card" id="successQr" href="wechat-qr.png" target="_blank" rel="noopener">
+            <img id="successQrImg" alt="老板微信二维码" width="116" height="116">
+            <span class="qr-txt">
+              <b>扫码加老板微信，把这单发过去</b>
+              <small id="successQrId"></small>
+            </span>
+          </a>
+          <p class="note">扫不了就点下面的按钮复制微信号；等老板电话确认，房间才算订上。</p>
+        </div>
+
         <div class="success-actions">
           <button class="btn primary" id="copyBtn" type="button">复制订单信息</button>
           <a class="btn ghost" id="wechatBtn" hidden>加微信发订单</a>
@@ -149,7 +169,7 @@
   <a class="btn primary" href="#book">去预订</a>
 </div>
 
-<script src="data.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

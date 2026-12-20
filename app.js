@@ -35,6 +35,7 @@ function init() {
 
   $('mealHint').textContent = CONFIG.mealNote + ' · ' + CONFIG.depositNote;
 
+  initWechatQr();
   renderCards();
   renderPriceTable();
   renderCalSeg();
@@ -45,6 +46,31 @@ function init() {
   $('bookForm').addEventListener('submit', onSubmit);
   $('againBtn').addEventListener('click', resetForm);
   $('copyBtn').addEventListener('click', copyOrder);
+}
+
+/* ---------- 微信二维码（图片没放上来就不显示，不会出现破图） ---------- */
+function initWechatQr() {
+  const src = CONFIG.wechatQr;
+  if (!CONFIG.wechat || !src) return;
+
+  [{ box: 'heroQr', img: 'heroQrImg', id: 'heroQrId', small: '微信号 ' + CONFIG.wechat },
+   { box: 'wechatBox', img: 'successQrImg', id: 'successQrId', small: '微信号 ' + CONFIG.wechat }]
+    .forEach(item => {
+      const box = $(item.box);
+      const img = $(item.img);
+      if (!box || !img) return;
+      const idEl = $(item.id);
+      if (idEl) idEl.textContent = item.small;
+
+      img.addEventListener('load', () => { box.hidden = false; });
+      img.addEventListener('error', () => { box.hidden = true; });
+      img.src = src;
+      if (box.tagName === 'A') box.href = src;
+      else {
+        const link = box.querySelector('a');
+        if (link) link.href = src;
+      }
+    });
 }
 
 /* ---------- 房型卡 ---------- */
