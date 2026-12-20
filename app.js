@@ -329,35 +329,53 @@ function onSubmit(e) {
 
   // 有配置邮箱接口就顺手发一份，失败了不影响顾客看到订单
   if (CONFIG.formEndpoint) {
-    fetch(CONFIG.formEndpoint, {
+    const payload = {
+      _subject: `新预订 ${id} · ${CONFIG.name}`,
+      订单号: id,
+      房型: `${type.name} × ${rooms} 间`,
+      入住: checkIn,
+      离店: checkOut,
+      晚数: nights,
+      人数: guests,
+      房费: money(total),
+      姓名: name,
+      手机: phone,
+      备注: remark || '无'
+    };
+
+    // 发失败了自动再试两次（邮箱服务有频率限制，偶尔第二下就通了）
+    const send = (n) => fetch(CONFIG.formEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        _subject: `新预订 ${id} · ${CONFIG.name}`,
-        订单号: id,
-        房型: `${type.name} × ${rooms} 间`,
-        入住: checkIn,
-        离店: checkOut,
-        晚数: nights,
-        人数: guests,
-        房费: money(total),
-        姓名: name,
-        手机: phone,
-        备注: remark || '无'
-      })
+      body: JSON.stringify(payload)
     })
       .then(r => r.json())
+      .catch(() => ({ success: 'false', message: 'network' }))
       .then(res => {
         const ok = res && String(res.success).toLowerCase() === 'true';
-        const el = $('mailNote');
-        if (!el) return;
-        el.hidden = false;
-        el.textContent = ok
-          ? '老板的邮箱已经收到这份申请。'
-          : '邮箱通知暂未生效（老板要去邮箱点一下激活链接），请以电话确认为准。';
-        if (!ok) el.style.color = 'var(--full)';
-      })
-      .catch(() => {});
+        if (!ok && n < 2) {
+          return new Promise(done => setTimeout(done, 4000)).then(() => send(n + 1));
+        }
+        return res || {};
+      });
+
+    send(0).then(res => {
+      const el = $('mailNote');
+      if (!el) return;
+      const ok = String(res.success).toLowerCase() === 'true';
+      const msg = String(res.message || '');
+      el.hidden = false;
+      if (ok) {
+        el.style.color = '';
+        el.textContent = '老板的邮箱已经收到这份申请。';
+      } else if (/activat/i.test(msg)) {
+        el.style.color = 'var(--full)';
+        el.textContent = '邮箱通知还没开通（老板要去邮箱点激活），请以电话确认为准。';
+      } else {
+        el.style.color = 'var(--full)';
+        el.textContent = '邮箱通知这次没发出去，请以电话确认为准。';
+      }
+    });
   }
   $('bookForm').hidden = true;
   $('success').hidden = false;

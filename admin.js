@@ -83,10 +83,13 @@ function initMailTest() {
       } else {
         const msg = String(data.message || t || '').slice(0, 300);
         const needActivate = /activat/i.test(msg);
+        const tooFast = /(too many|wait|limit|slow|recent|again)/i.test(msg);
         setMailMsg(
           needActivate
             ? '还没激活：FormSubmit 已经往这个邮箱发了激活邮件，去收件箱（含垃圾邮件）找到它，点里面的 <b>Activate Form</b>，再回来点一次这个按钮。'
-            : '发送失败：' + (msg || '未知原因，等一会儿再试。'),
+            : tooFast
+              ? '邮箱服务说刚才发得太频繁，等 1 分钟再点一次。'
+              : '发送失败：' + (msg || '未知原因，等一会儿再试。'),
           'err'
         );
       }
