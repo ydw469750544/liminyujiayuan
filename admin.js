@@ -46,7 +46,172 @@ function openPanel() {
   $('ghToken').addEventListener('keydown', e => { if (e.key === 'Enter') saveToken(); });
   showTokenState();
   initPriceForm();
+  initInfoForm();
   initMailTest();
+}
+
+/* ---------- 改店铺信息 / 房型 ---------- */
+function setQuoted(text, key, value) {
+  const re = new RegExp("(" + key + ": )'[^']*'");
+  if (!re.test(text)) throw new Error('NOT_FOUND_' + key);
+  return text.replace(re, (m, a) => a + "'" + value + "'");
+}
+
+function setRoomType(text, key, s) {
+  const anchor = "key: '" + key + "'";
+  const i = text.indexOf(anchor);
+  if (i < 0) throw new Error('NOT_FOUND_ROOMS');
+  const head = text.slice(0, i);
+  let seg = text.slice(i);
+
+  seg = seg.replace(/(cap: )\d+/, (m, a) => a + s.cap);
+  seg = seg.replace(/(bed: )'[^']*'/, (m, a) => a + "'" + s.bed + "'");
+
+  const list = [];
+  for (let n = s.from; n <= s.to; n++) list.push(String(n));
+  const arr = 'rooms: [' + list.map(r => "'" + r + "'").join(', ') + ']';
+  if (!/rooms: \[[\s\S]*?\]/.test(seg)) throw new Error('NOT_FOUND_ROOMS');
+  seg = seg.replace(/rooms: \[[\s\S]*?\]/, arr);
+
+  return head + seg;
+}
+
+function replaceSiteInfo(text, info) {
+  let out = text;
+  out = setQuoted(out, 'phone', info.phone);
+  out = setQuoted(out, 'wechat', info.wechat);
+  out = setQuoted(out, 'mealNote', info.mealNote);
+  out = setQuoted(out, 'depositNote', info.depositNote);
+  ['twin', 'quad'].forEach(k => { out = setRoomType(out, k, info.rooms[k]); });
+  return out;
+}
+
+function updateRoomCount(prefix) {
+  const from = Number($(prefix + '-from').value);
+  const to = Number($(prefix + '-to').value);
+  const bed = $(prefix + '-bed').value.trim();
+  const ok = Number.isFinite(from) && Number.isFinite(to) && to >= from;
+  const el = $(prefix + '-count');
+  if (el) el.textContent = ok ? '共 ' + (to - from + 1) + ' 间' : '房号范围填反了';
+
+  const desc = $(prefix === 'p-twin' ? 'twin-desc' : 'quad-desc');
+  if (desc) desc.textContent = ok ? from + '–' + to + ' · ' + (bed || '床型') : '按房间';
+}
+
+function initInfoForm() {
+  $('i-phone').value = CONFIG.phone || '';
+  $('i-wechat').value = CONFIG.wechat || '';
+  $('i-meal').value = CONFIG.mealNote || '';
+  $('i-deposit').value = CONFIG.depositNote || '';
+
+  [['twin', 'p-twin'], ['quad', 'p-quad']].forEach(([key, prefix]) => {
+    const t = ROOM_TYPES.filter(x => x.key === key)[0];
+    if (!t) return;
+    $(prefix + '-bed').value = t.bed;
+    $(prefix + '-cap').value = t.cap;
+    $(prefix + '-from').value = t.rooms[0];
+    $(prefix + '-to').value = t.rooms[t.rooms.length - 1];
+    updateRoomCount(prefix);
+    ['-from', '-to', '-bed'].forEach(sfx => {
+      $(prefix + sfx).addEventListener('input', () => updateRoomCount(prefix));
+    });
+  });
+
+  $('saveInfo').addEventListener('click', saveInfo);
+}
+
+function setInfoMsg(html, kind) {
+  const el = $('infoMsg');
+  el.className = 'ghmsg' + (kind ? ' ' + kind : '');
+  el.innerHTML = html;
+}
+
+async function saveInfo() {
+  const phone = $('i-phone').value.trim();
+  const wechat = $('i-wechat').value.trim();
+  const mealNote = $('i-meal').value.trim();
+  const depositNote = $('i-deposit').value.trim();
+
+  if (!/^[0-9\-+ ]{7,20}$/.test(phone)) {
+    setInfoMsg('电话只能填数字（可以带 - ），7–20 位。', 'err');
+    return;
+  }
+  if (!wechat || /\s/.test(wechat)) {
+    setInfoMsg('微信号不能空，也不能有空格。', 'err');
+    return;
+  }
+  if (!mealNote || !depositNote) {
+    setInfoMsg('三餐说明和付款说明都要填一句。', 'err');
+    return;
+  }
+  if (/['"\\]/.test(wechat + mealNote + depositNote)) {
+    setInfoMsg('引号（\' " \\）不能填，换成普通文字。', 'err');
+    return;
+  }
+
+  const rooms = {};
+  for (const [key, prefix, name] of [['twin', 'p-twin', '2 人间'], ['quad', 'p-quad', '4 人间']]) {
+    const bed = $(prefix + '-bed').value.trim();
+    const cap = Number($(prefix + '-cap').value);
+    const from = Number($(prefix + '-from').value);
+    const to = Number($(prefix + '-to').value);
+
+    if (!bed) { setInfoMsg(name + '的床型不能空。', 'err'); return; }
+    if (/['"\\]/.test(bed)) { setInfoMsg(name + '的床型里不能有引号。', 'err'); return; }
+    if (!Number.isFinite(cap) || cap < 1 || cap > 10 || cap % 1) {
+      setInfoMsg(name + '的可住人数要填 1–10 的整数。', 'err');
+      return;
+    }
+    if (!Number.isFinite(from) || !Number.isFinite(to) || from < 1 || to > 9999 || from % 1 || to % 1) {
+      setInfoMsg(name + '的房号要填 1–9999 的整数。', 'err');
+      return;
+    }
+    if (to < from) {
+      setInfoMsg(name + '的“房号到”不能小于“房号从”。', 'err');
+      return;
+    }
+    rooms[key] = { bed, cap, from, to };
+  }
+
+  if (rooms.twin.from <= rooms.quad.to && rooms.quad.from <= rooms.twin.to) {
+    setInfoMsg('两个房型的房号范围重叠了，请分开（比如 2 人间 101–111、4 人间 112–116）。', 'err');
+    return;
+  }
+
+  if (!getToken()) {
+    $('tokenBox').open = true;
+    setInfoMsg('先在上面第 2 步填一次 GitHub 令牌，填完就能一键保存。', 'err');
+    return;
+  }
+
+  const info = { phone, wechat, mealNote, depositNote, rooms };
+  const btn = $('saveInfo');
+  btn.disabled = true;
+  btn.textContent = '正在保存…';
+  setInfoMsg('正在保存，请稍等…', 'busy');
+
+  try {
+    await commitData(
+      text => replaceSiteInfo(text, info),
+      () => `改店铺信息：电话 ${phone}，2 人间 ${rooms.twin.from}-${rooms.twin.to}，4 人间 ${rooms.quad.from}-${rooms.quad.to}`,
+      res => {
+        if (res.unchanged) { setInfoMsg('网站上已经是这些内容了，不用重复保存。', 'ok'); return; }
+        const t1 = rooms.twin.to - rooms.twin.from + 1;
+        const t2 = rooms.quad.to - rooms.quad.from + 1;
+        setInfoMsg(
+          `已保存：电话 ${phone}，微信 ${wechat}，房型 ${t1} + ${t2} = 共 ${t1 + t2} 间。` +
+          '约 1 分钟后网站生效。' +
+          (res.url ? ` <a href="${res.url}" target="_blank" rel="noopener">看这次修改记录</a>` : ''),
+          'ok'
+        );
+      }
+    );
+  } catch (e) {
+    setInfoMsg(friendlyError(String(e && e.message || e)), 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '保存店铺信息到网站（自动）';
+  }
 }
 
 /* ---------- 邮件通知自检 ---------- */

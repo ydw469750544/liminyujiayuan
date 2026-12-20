@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>老板设置 · 立民渔家院</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <style>
   .admin{padding:28px 0 80px}
   .lead{color:var(--ink-2);font-size:14px;margin:0 0 22px}
@@ -53,6 +53,11 @@
   .price-row label{font-size:12.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px;text-align:center}
   .price-row input{width:100%;min-width:0;padding:9px 8px;font-size:16px;text-align:center}
   @media (max-width:380px){.price-row{grid-template-columns:1fr}}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:0 0 14px}
+  .info-grid label{font-size:12.5px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+  .info-grid input{width:100%;min-width:0;padding:9px 10px;font-size:15px}
+  .price-row .hint-line{grid-column:1/-1;margin:0;font-size:12px;color:var(--ok)}
+  @media (max-width:380px){.info-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -104,12 +109,12 @@
     <p class="small">单位：元 / 人 / 晚，含三餐。改完点保存，约 1 分钟后全站生效（房型卡、价格表、价格日历会一起变）。</p>
     <div class="price-grid">
       <div class="price-row">
-        <span class="price-name">2 人间<br><small>101–111 · 双床</small></span>
+        <span class="price-name">2 人间<br><small id="twin-desc">按房间</small></span>
         <label>周日–周四 ¥<input type="number" id="p-twin-wd" min="0" max="9999" step="10" inputmode="numeric"></label>
         <label>周五、周六 ¥<input type="number" id="p-twin-we" min="0" max="9999" step="10" inputmode="numeric"></label>
       </div>
       <div class="price-row">
-        <span class="price-name">4 人间<br><small>112–116 · 两张大床</small></span>
+        <span class="price-name">4 人间<br><small id="quad-desc">按房间</small></span>
         <label>周日–周四 ¥<input type="number" id="p-quad-wd" min="0" max="9999" step="10" inputmode="numeric"></label>
         <label>周五、周六 ¥<input type="number" id="p-quad-we" min="0" max="9999" step="10" inputmode="numeric"></label>
       </div>
@@ -119,14 +124,48 @@
   </div>
 
   <div class="step">
-    <h3><i>4</i>测试邮件通知</h3>
+    <h3><i>4</i>店铺信息 / 房型</h3>
+    <p class="small">电话、微信、三餐说明、房号都能改。改完点保存，约 1 分钟全站生效。</p>
+
+    <div class="info-grid">
+      <label>店铺电话<input type="tel" id="i-phone" inputmode="tel" maxlength="20"></label>
+      <label>微信号<input type="text" id="i-wechat" maxlength="30" autocomplete="off"></label>
+      <label>三餐说明<input type="text" id="i-meal" maxlength="12" placeholder="房价均含三餐"></label>
+      <label>付款说明<input type="text" id="i-deposit" maxlength="12" placeholder="到店付款，无需预付"></label>
+    </div>
+
+    <div class="price-grid">
+      <div class="price-row">
+        <span class="price-name">2 人间<small>双床房型</small></span>
+        <label>床型<input type="text" id="p-twin-bed" maxlength="10"></label>
+        <label>可住人数<input type="number" id="p-twin-cap" min="1" max="10" inputmode="numeric"></label>
+        <label>房号从<input type="number" id="p-twin-from" min="1" max="9999" inputmode="numeric"></label>
+        <label>房号到<input type="number" id="p-twin-to" min="1" max="9999" inputmode="numeric"></label>
+        <p class="hint-line" id="p-twin-count"></p>
+      </div>
+      <div class="price-row">
+        <span class="price-name">4 人间<small>两张大床</small></span>
+        <label>床型<input type="text" id="p-quad-bed" maxlength="10"></label>
+        <label>可住人数<input type="number" id="p-quad-cap" min="1" max="10" inputmode="numeric"></label>
+        <label>房号从<input type="number" id="p-quad-from" min="1" max="9999" inputmode="numeric"></label>
+        <label>房号到<input type="number" id="p-quad-to" min="1" max="9999" inputmode="numeric"></label>
+        <p class="hint-line" id="p-quad-count"></p>
+      </div>
+    </div>
+
+    <button class="btn primary block" id="saveInfo" type="button">保存店铺信息到网站（自动）</button>
+    <p class="ghmsg" id="infoMsg"></p>
+  </div>
+
+  <div class="step">
+    <h3><i>5</i>测试邮件通知</h3>
     <p class="small">点一下，看订单邮件能不能正常发到 <b id="mailAddr">—</b>。第一次用要先去邮箱点激活链接，之后每笔预订都会有邮件。</p>
     <button class="btn" id="testMail" type="button">发一封测试邮件</button>
     <p class="ghmsg" id="mailMsg"></p>
   </div>
 
   <div class="step">
-    <h3><i>5</i>备用办法：手动复制粘贴</h3>
+    <h3><i>6</i>备用办法：手动复制粘贴</h3>
     <p class="small">一键保存用不了的时候，用这个老办法。</p>
     <div class="code" id="code"></div>
     <button class="btn" id="copyBtn" type="button">复制代码</button>
@@ -147,7 +186,7 @@
   <p style="text-align:center;margin-top:26px"><a href="index.html" style="color:var(--ink-2);font-size:13px">← 回到订房页</a></p>
 </div>
 
-<script src="data.js?v=10"></script>
-<script src="admin.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="admin.js?v=11"></script>
 </body>
 </html>
