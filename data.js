@@ -49,7 +49,7 @@ const ROOM_TYPES = [
     name: '2 人间',
     bed: '双床',
     cap: 2,
-    price: { weekday: 180, weekend: 200 },
+    price: { weekday: 160, weekend: 180 },
     rooms: ['101', '102', '103', '104', '105', '106', '107', '108', '109', '110', '111']
   },
   {
@@ -57,7 +57,7 @@ const ROOM_TYPES = [
     name: '4 人间',
     bed: '两张大床',
     cap: 4,
-    price: { weekday: 200, weekend: 220 },
+    price: { weekday: 200, weekend: 210 },
     rooms: ['112', '113', '114', '115', '116']
   }
 ];
