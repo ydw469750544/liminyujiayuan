@@ -9,7 +9,19 @@ const CONFIG = {
      单天写 '2026-10-01'；连着几天写 '2026-10-01..2026-10-03'。
      不会写不要紧：打开 admin.html 点一下日期，会自动生成这段代码，复制过来粘在这儿。 */
   fullDates: [
+    // '2026-10-01..2026-10-03',
   ],
+
+  /* ========== 云库存（可选，填上就自动共享） ==========
+     填了下面三项：所有顾客看到的是同一份真实余量，谁订走一间，别人那边立刻少一间；
+                   老板在后台标满房也不用改文件、不用令牌，手机上点了就生效。
+     不填（留空）：照旧用上面的 fullDates + 申请制，功能不受影响。
+     怎么填：见我给你的那几条注册步骤，把 App ID / App Key 复制进来即可。 */
+  cloud: {
+    endpoint: 'https://api.leancloud.cn/1.1',
+    appId: '',
+    appKey: ''
+  },
 
   name: '立民渔家院',
   slug: 'linminyujiayuan',
@@ -48,7 +60,7 @@ const ROOM_TYPES = [
     name: '2 人间',
     bed: '双床',
     cap: 2,
-    price: { weekday: 160, weekend: 180 },
+    price: { weekday: 180, weekend: 200 },
     rooms: ['101', '102', '103', '104', '105', '106', '107', '108', '109', '110', '111']
   },
   {
@@ -56,7 +68,7 @@ const ROOM_TYPES = [
     name: '4 人间',
     bed: '两张大床',
     cap: 4,
-    price: { weekday: 200, weekend: 210 },
+    price: { weekday: 200, weekend: 220 },
     rooms: ['112', '113', '114', '115', '116']
   }
 ];

@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 let currentType = ROOM_TYPES[0].key;
 
 /* ---------- 初始化 ---------- */
-function init() {
+async function init() {
   $('siteName').textContent = CONFIG.name;
   $('eyebrow').textContent = '渔家院 · 住宿含三餐';
   document.title = CONFIG.name + ' · 在线预订';
@@ -46,6 +46,14 @@ function init() {
   $('bookForm').addEventListener('submit', onSubmit);
   $('againBtn').addEventListener('click', resetForm);
   $('copyBtn').addEventListener('click', copyOrder);
+
+  // 开了云库存：先把云端余量拉回来，再重画一遍（拉失败就照旧用本地规则）
+  if (CLOUD_ON) {
+    await loadCloud();
+    renderCards();
+    renderCalendar(currentType);
+    onFormChange();
+  }
 }
 
 /* ---------- 微信二维码（图片没放上来就不显示，不会出现破图） ---------- */
@@ -142,7 +150,8 @@ function renderCalendar(typeKey) {
     d.setDate(d.getDate() + i);
     const ds = toStr(d);
     const wk = isWeekend(ds);
-    const full = isFullDate(ds);
+    const left = roomsLeft(typeKey, ds);
+    const full = isFullDate(ds) || left === 0;
     const picked = !!(ci && co && ds >= ci && ds < co);
 
     let cls = 'cell';
@@ -151,7 +160,7 @@ function renderCalendar(typeKey) {
     if (picked) cls += ' sel';
 
     const price = type.price[wk ? 'weekend' : 'weekday'];
-    const label = full ? '满' : '¥' + price;
+    const label = isFullDate(ds) ? '满' : (left === 0 ? '满' : '¥' + price);
     html += `<div class="${cls}" data-d="${ds}">
       <span class="d">${d.getDate()}</span>
       <span class="r">${label}</span>
@@ -172,6 +181,10 @@ let pickStep = 0;
 function pickDate(ds) {
   if (isFullDate(ds)) {
     alert(ds.replace(/-/g, '/') + ' 已经满房了，请换一天');
+    return;
+  }
+  if (roomsLeft(currentType, ds) === 0) {
+    alert(ds.replace(/-/g, '/') + ' 的 ' + typeByKey(currentType).name + ' 已经订完，可以换个房型或换一天');
     return;
   }
   const ci = $('checkIn').value;
@@ -267,6 +280,16 @@ function onFormChange() {
     if (overCap) {
       html += `<div class="line" style="color:var(--full)"><span>人数超出房型容量（最多 ${type.cap * rooms} 人）</span></div>`;
     }
+    if (CLOUD_ON && nights > 0) {
+      const left = minLeftInRange(typeKey, checkIn, checkOut);
+      if (left === 0) {
+        html += `<div class="line" style="color:var(--full)"><span>这几天 ${type.name} 已经订满，换个日期或房型</span></div>`;
+      } else if (left <= 3) {
+        html += `<div class="line" style="color:var(--full)"><span>这几天 ${type.name} 只剩 ${left} 间，先订先得</span></div>`;
+      } else {
+        html += `<div class="line"><span>这几天 ${type.name} 还有 ${left} 间可订</span></div>`;
+      }
+    }
     html += `<div class="line"><span>以上为房价估算，房间是否还有要等老板确认</span></div>`;
   }
   $('summary').innerHTML = html;
@@ -276,7 +299,12 @@ function onFormChange() {
 /* ---------- 提交 ---------- */
 function onSubmit(e) {
   e.preventDefault();
+  submitOrder().catch(err => {
+    alert('提交时出了点问题：' + (err && err.message || err) + '\n请直接打电话 ' + (CONFIG.phone || '') + ' 订房。');
+  });
+}
 
+async function submitOrder() {
   const typeKey = $('roomType').value;
   const type = typeByKey(typeKey);
   const checkIn = $('checkIn').value;
@@ -310,6 +338,18 @@ function onSubmit(e) {
     return;
   }
 
+  if (CLOUD_ON) {
+    const left = minLeftInRange(typeKey, checkIn, checkOut);
+    if (left === 0) {
+      alert(`这几天 ${type.name} 已经订满了，换个日期或房型吧`);
+      return;
+    }
+    if (rooms > left) {
+      alert(`这几天 ${type.name} 只剩 ${left} 间，请把房间数改成 ${left} 间以内`);
+      return;
+    }
+  }
+
   const { total, nights } = calcTotal(type, checkIn, checkOut, guests, rooms);
   const id = 'LM' + toStr(new Date()).slice(2).replace(/-/g, '') + String(Math.floor(Math.random() * 900) + 100);
 
@@ -335,6 +375,16 @@ function onSubmit(e) {
   myOrders.unshift(order);
   saveOrders(myOrders);
 
+  // 开了云库存就先写进去：所有顾客那边立刻少一间
+  let cloudNote = '';
+  if (CLOUD_ON) {
+    try {
+      await pushBooking(order);
+    } catch (err) {
+      cloudNote = '余量没同步上（' + (err && err.message || '网络问题') + '），请以电话确认为准';
+    }
+  }
+
   const text =
 `【${CONFIG.name} 预订】
 订单号：${id}
@@ -349,6 +399,7 @@ function onSubmit(e) {
   $('orderBox').textContent = text;
   $('orderBox').dataset.text = text;
   $('successMsg').textContent = '申请已记录，订单号 ' + id + '。老板会尽快打电话跟您确认，确认后房间才保留。' +
+    (cloudNote ? '（' + cloudNote + '）' : '') +
     (CONFIG.phone ? '着急可以直接打 ' + CONFIG.phone + '。' : '');
   $('mailNote').hidden = true;
   $('mailNote').textContent = '';

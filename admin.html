@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>老板设置 · 立民渔家院</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 <style>
   .admin{padding:28px 0 80px}
   .lead{color:var(--ink-2);font-size:14px;margin:0 0 22px}
@@ -65,6 +65,14 @@
   .chip b{font-weight:700;font-size:16px;line-height:1;color:#c05348}
   .chip:active{background:#fbdcd8}
   .btn.danger{background:#b23a2f;color:#fff;border-color:#b23a2f}
+  .ord-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-2);margin-bottom:10px}
+  .ord-list{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto}
+  .ord{border:1px solid var(--line,#eee6d8);border-radius:12px;padding:10px 12px;background:#fffdf7}
+  .ord-top{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-bottom:4px}
+  .ord-top b{color:var(--ink);font-size:13.5px}
+  .ord-main{font-size:13.5px;line-height:1.65;color:var(--ink)}
+  .ord-note{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+  .btn.ghost{background:#fff;border:1px solid var(--line,#e6ddcc);color:var(--ink-2);padding:5px 12px;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -79,8 +87,13 @@
 
 <div class="admin wrap narrow" id="panel" hidden>
 
-  <h2 style="font-size:22px;margin:0 0 6px">满房标记</h2>
-  <p class="lead">哪天不接单了，点一下那天变成红色「已满」；客人退订了，再点一下就能取消，或者在下方的已满列表里点 × 删掉。改完点「保存到网站」，全国访客立刻同步。</p>
+  <h2 style="font-size:22px;margin:0 0 6px">老板后台</h2>
+  <p class="lead">哪天不接单了，点一下那天变成红色「已满」；客人退订了，再点一下就能取消，或者在下方的已满列表里点 × 删掉。改完点「保存」，全国访客立刻同步。</p>
+
+  <div class="step">
+    <h3><i>0</i>最近订单</h3>
+    <div id="orders"></div>
+  </div>
 
   <div class="step">
     <h3><i>1</i>点日期：标满 / 取消满</h3>
@@ -194,7 +207,8 @@
   <p style="text-align:center;margin-top:26px"><a href="index.html" style="color:var(--ink-2);font-size:13px">← 回到订房页</a></p>
 </div>
 
-<script src="data.js?v=13"></script>
-<script src="admin.js?v=13"></script>
+<script src="data.js?v=14"></script>
+<script src="cloud.js?v=14"></script>
+<script src="admin.js?v=14"></script>
 </body>
 </html>

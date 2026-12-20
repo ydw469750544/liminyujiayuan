@@ -48,6 +48,37 @@ function openPanel() {
   initPriceForm();
   initInfoForm();
   initMailTest();
+  initCloud();
+}
+
+/* ---------- 云端：满房与订单 ---------- */
+async function initCloud() {
+  renderOrders();
+
+  if (!CLOUD_ON) return;
+
+  // 云端模式不需要令牌，把那两块折叠收起来，省得老板犯迷糊
+  const tb = $('tokenBox');
+  if (tb) tb.hidden = true;
+  const gb = $('guideBox');
+  if (gb) gb.hidden = true;
+
+  const before = selected.size;
+  await loadCloud();
+
+  if (CLOUD.error) {
+    setMsg('云端没连上：' + CLOUD.error + '（满房先按本页的来，等会再点一次保存）', 'err');
+    return;
+  }
+
+  if (CLOUD.full.size > 0) {
+    selected.clear();
+    CLOUD.full.forEach(d => selected.add(d));
+    renderCal();
+    renderCode();
+  } else if (before > 0) {
+    setMsg('云端还没有满房记录，页面上这 ' + before + ' 天，点一下「保存」就会同步上去。', 'ok');
+  }
 }
 
 /* ---------- 改店铺信息 / 房型 ---------- */
@@ -411,6 +442,8 @@ function friendlyError(msg) {
 }
 
 async function saveToSite() {
+  if (CLOUD_ON) { await saveFullToCloud(); return; }
+
   if (!getToken()) {
     $('tokenBox').open = true;
     setMsg('先在上面填一次 GitHub 令牌，填完就能一键保存了。', 'err');
@@ -446,6 +479,90 @@ async function saveToSite() {
   } finally {
     btn.disabled = false;
     btn.textContent = idle;
+  }
+}
+
+/* ---------- 云库存：把满房同步到云端（不用令牌，几秒生效） ---------- */
+async function saveFullToCloud() {
+  const btn = $('saveBtn');
+  const idle = '保存到网站（自动）';
+  btn.disabled = true;
+  btn.textContent = '正在同步…';
+  setMsg('正在同步到云端，请稍等…', 'busy');
+
+  try {
+    const target = new Set(selected);
+    const adds = Array.from(target).filter(d => !CLOUD.full.has(d));
+    const dels = Array.from(CLOUD.full).filter(d => !target.has(d));
+
+    if (!adds.length && !dels.length) {
+      setMsg('云端已经是这些日期了，不用重复保存。', 'ok');
+      return;
+    }
+
+    for (const d of adds) await pushFullDay(d);
+    for (const d of dels) await removeFullDay(d);
+
+    setMsg(
+      `已同步：新标满 ${adds.length} 天、取消 ${dels.length} 天。全站立刻生效，顾客刷新就能看到。`,
+      'ok'
+    );
+    renderOrders();
+  } catch (e) {
+    setMsg('同步失败：' + String(e && e.message || e) + '（满房没写进去，请再点一次）', 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = idle;
+  }
+}
+
+/* ---------- 云库存：最近订单 ---------- */
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+async function renderOrders() {
+  const box = $('orders');
+  if (!box) return;
+
+  if (!CLOUD_ON) {
+    box.innerHTML = '<p class="note">还没开通云库存。开通以后，所有客人的申请都会列在这里，手机上也能看。</p>';
+    return;
+  }
+
+  box.innerHTML = '<p class="note">正在读取订单…</p>';
+  try {
+    const rows = await fetchBookings(60);
+    if (!rows.length) {
+      box.innerHTML = '<p class="note">还没有收到订单。</p>';
+      return;
+    }
+    box.innerHTML =
+      '<div class="ord-head"><span>共 ' + rows.length + ' 笔</span>' +
+      '<button class="btn ghost" id="ordRefresh" type="button">刷新</button></div>' +
+      '<div class="ord-list">' +
+      rows.map(r => {
+        const when = fmtTime(r.createdAt);
+        return `<div class="ord">
+          <div class="ord-top"><b>${r.code || ''}</b><span>${when}</span></div>
+          <div class="ord-main">${r.typeName || r.typeKey} × ${r.roomCount || 1} 间 · ${r.guests || 1} 人</div>
+          <div class="ord-main">${(r.checkIn || '').replace(/-/g, '/')} → ${(r.checkOut || '').replace(/-/g, '/')}（${r.nights || 1} 晚）</div>
+          <div class="ord-main">${r.name || ''}　<a href="tel:${r.phone || ''}">${r.phone || ''}</a>${r.total ? '　¥' + r.total : ''}</div>
+          ${r.remark ? `<div class="ord-note">备注：${r.remark}</div>` : ''}
+        </div>`;
+      }).join('') +
+      '</div>';
+
+    const rf = $('ordRefresh');
+    if (rf) rf.addEventListener('click', renderOrders);
+  } catch (e) {
+    box.innerHTML = '<p class="note" style="color:#b23a2f">订单读取失败：' +
+      String(e && e.message || e) + '（点这里重试）</p>';
+    box.querySelector('.note').addEventListener('click', renderOrders);
   }
 }
 
