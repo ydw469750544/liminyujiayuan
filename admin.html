@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>老板设置 · 立民渔家院</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <style>
   .admin{padding:28px 0 80px}
   .lead{color:var(--ink-2);font-size:14px;margin:0 0 22px}
@@ -67,13 +67,16 @@
 
   <div class="step">
     <h3><i>3</i>贴到网站上（1 分钟）</h3>
+    <p class="go">
+      <a class="btn primary block" href="https://github.com/ydw469750544/liminyujiayuan/edit/main/data.js" target="_blank" rel="noopener">点这里直接打开 data.js 编辑页 →</a>
+    </p>
     <ol class="ol">
-      <li>手机或电脑打开 <b>github.com/ydw469750544/liminyujiayuan</b></li>
-      <li>点开 <b>data.js</b>，右上角铅笔图标进入编辑</li>
-      <li>找到 <b>fullDates: [</b> 这一段，把整个方括号里的内容换成刚复制的</li>
-      <li>页面往下拉，点绿色 <b>Commit changes</b></li>
-      <li>等 1 分钟，刷新订房页就能看到那天变「满」</li>
+      <li>点上面这个按钮（第一次要在 GitHub 登录一次，之后手机就记住了）</li>
+      <li>打开后<b>最上面几行</b>就是 <b>fullDates: [</b>，把方括号里的内容全删掉，粘贴刚复制的</li>
+      <li>页面拉到最底下，点绿色 <b>Commit changes</b></li>
+      <li>等 1 分钟，回到订房页刷新，那天就显示「满」了</li>
     </ol>
+    <p class="muted-link">打不开那个按钮？也可以先打开仓库首页：<a href="https://github.com/ydw469750544/liminyujiayuan" target="_blank" rel="noopener">github.com/ydw469750544/liminyujiayuan</a>，点开 data.js，再点右上角铅笔图标。</p>
     <div class="warn">
       改的时候只动 <b>fullDates</b> 那几行，别的行一个字符都别碰。改坏了别慌，网站上「History」能看到每次修改，随时退回去。
     </div>
@@ -82,7 +85,7 @@
   <p style="text-align:center;margin-top:26px"><a href="index.html" style="color:var(--ink-2);font-size:13px">← 回到订房页</a></p>
 </div>
 
-<script src="data.js?v=2"></script>
-<script src="admin.js?v=2"></script>
+<script src="data.js?v=3"></script>
+<script src="admin.js?v=3"></script>
 </body>
 </html>

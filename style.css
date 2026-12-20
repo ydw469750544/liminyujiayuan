@@ -161,6 +161,12 @@ img{max-width:100%}
 .cal-pick b{color:var(--sea)}
 .cal-pick a{color:var(--gold);font-weight:600;text-decoration:none}
 
+/* 后台第 3 步的直达按钮 */
+.step .go{margin:0 0 14px}
+.step .go .btn{display:block;text-align:center;text-decoration:none}
+.muted-link{margin:12px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.7;word-break:break-all}
+.muted-link a{color:var(--sea)}
+
 .cal-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:14px}
 .cal-legend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .dot.ok{background:var(--ok)}
