@@ -565,6 +565,77 @@ function renderCal() {
   $('count').textContent = selected.size
     ? `已选 ${selected.size} 天满房`
     : '还没选，等于全部日期都在接单';
+
+  renderFullList();
+}
+
+// 把 '2026-12-30' 写成 '12月30日'
+function friendlyDate(s) {
+  const p = s.split('-');
+  return Number(p[1]) + '月' + Number(p[2]) + '日';
+}
+function friendlyRange(part) {
+  if (part.indexOf('..') === -1) return friendlyDate(part);
+  const ab = part.split('..');
+  return friendlyDate(ab[0]) + ' – ' + friendlyDate(ab[1]);
+}
+
+// 已满日期清单：每段一个可点的标签，点 × 就取消这一段
+function renderFullList() {
+  const box = $('fullList');
+  if (!box) return;
+
+  const parts = compress(selected);
+  if (!parts.length) {
+    box.innerHTML = '<p class="note" style="color:var(--ok)">现在没有任何满房日期，全部日期都在接单。</p>';
+    return;
+  }
+
+  box.innerHTML =
+    '<p class="note" style="margin:14px 0 8px">已标满房的日期（点 × 取消该段）：</p>' +
+    '<div class="chips">' +
+    parts.map(p => `<span class="chip" data-rm="${p}">${friendlyRange(p)}<b>×</b></span>`).join('') +
+    '</div>' +
+    '<button class="btn" id="clearAll" type="button" style="margin-top:12px">全部清空（恢复整月接单）</button>';
+
+  box.querySelectorAll('.chip').forEach(el => {
+    el.addEventListener('click', () => {
+      const p = el.getAttribute('data-rm');
+      if (p.indexOf('..') > -1) {
+        const ab = p.split('..');
+        let cur = ab[0];
+        let guard = 0;
+        while (cur <= ab[1] && guard < 400) { selected.delete(cur); cur = addDays(cur, 1); guard++; }
+      } else {
+        selected.delete(p);
+      }
+      renderCal();
+      renderCode();
+    });
+  });
+
+  const ca = $('clearAll');
+  if (ca) {
+    let armed = false;
+    let timer = 0;
+    ca.addEventListener('click', () => {
+      if (!armed) {
+        armed = true;
+        ca.textContent = '再点一次＝全部清空';
+        ca.classList.add('danger');
+        timer = setTimeout(() => {
+          armed = false;
+          ca.textContent = '全部清空（恢复整月接单）';
+          ca.classList.remove('danger');
+        }, 4000);
+        return;
+      }
+      clearTimeout(timer);
+      selected.clear();
+      renderCal();
+      renderCode();
+    });
+  }
 }
 
 // 把连续日期压成 '2026-10-01..2026-10-03'

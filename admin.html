@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>老板设置 · 立民渔家院</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 <style>
   .admin{padding:28px 0 80px}
   .lead{color:var(--ink-2);font-size:14px;margin:0 0 22px}
@@ -58,6 +58,13 @@
   .info-grid input{width:100%;min-width:0;padding:9px 10px;font-size:15px}
   .price-row .hint-line{grid-column:1/-1;margin:0;font-size:12px;color:var(--ok)}
   @media (max-width:380px){.info-grid{grid-template-columns:1fr}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 4px}
+  .chip{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;
+        background:#fdecea;color:#a63a33;border:1px solid #f2cdc8;font-size:13.5px;cursor:pointer;
+        -webkit-user-select:none;user-select:none}
+  .chip b{font-weight:700;font-size:16px;line-height:1;color:#c05348}
+  .chip:active{background:#fbdcd8}
+  .btn.danger{background:#b23a2f;color:#fff;border-color:#b23a2f}
 </style>
 </head>
 <body>
@@ -72,14 +79,15 @@
 
 <div class="admin wrap narrow" id="panel" hidden>
 
-  <h2 style="font-size:22px;margin:0 0 6px">标满房</h2>
-  <p class="lead">哪天不接单了，就在下面点一下，生成一段文字，贴到网站的 <b>data.js</b> 里。贴上去以后，全国任何人打开都能看到那天「满」，也提交不了。</p>
+  <h2 style="font-size:22px;margin:0 0 6px">满房标记</h2>
+  <p class="lead">哪天不接单了，点一下那天变成红色「已满」；客人退订了，再点一下就能取消，或者在下方的已满列表里点 × 删掉。改完点「保存到网站」，全国访客立刻同步。</p>
 
   <div class="step">
-    <h3><i>1</i>点选已满的日期</h3>
+    <h3><i>1</i>点日期：标满 / 取消满</h3>
     <p class="sel-count" id="count">已选 0 天</p>
     <div class="cal" id="cal"></div>
-    <p class="note">点一下变红＝那天满了；再点一下取消。绿色是今天。</p>
+    <p class="note">点一下变红＝那天满了；再点一下变回白色＝恢复接单。绿色是今天。</p>
+    <div class="full-list" id="fullList"></div>
   </div>
 
   <div class="step">
@@ -186,7 +194,7 @@
   <p style="text-align:center;margin-top:26px"><a href="index.html" style="color:var(--ink-2);font-size:13px">← 回到订房页</a></p>
 </div>
 
-<script src="data.js?v=12"></script>
-<script src="admin.js?v=12"></script>
+<script src="data.js?v=13"></script>
+<script src="admin.js?v=13"></script>
 </body>
 </html>
