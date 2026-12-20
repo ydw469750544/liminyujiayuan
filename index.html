@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e4b4a">
+<title>立民渔家院 · 在线预订</title>
+<meta name="description" content="立民渔家院，辽宁葫芦岛绥中县小李村，2 人间双床房与 4 人间大床房共 16 间，房价含三餐，支持在线预订。">
+<meta property="og:title" content="立民渔家院 · 在线预订">
+<meta property="og:description" content="辽宁葫芦岛绥中县小李村，住宿含三餐，支持在线预订。">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow" id="eyebrow">渔家院 · 住宿含三餐</p>
+    <h1 id="siteName">立民渔家院</h1>
+    <p class="lede">2 人间双床房、4 人间大床房，共 16 间。<br>房价含三餐，平日与周末分开计价。</p>
+    <p class="addr" id="heroAddr"></p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#book">在线预订</a>
+      <a class="btn ghost" id="callBtn" href="tel:" hidden>打电话</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="sec" id="rooms">
+    <div class="wrap">
+      <h2>房型与价格</h2>
+      <p class="hint" id="mealHint">房价均含三餐 · 到店付款</p>
+      <div class="cards" id="typeCards"></div>
+      <div class="price-table-wrap">
+        <table class="price-table">
+          <thead>
+            <tr><th>房型</th><th>床型</th><th>周日–周四</th><th>周五、周六</th></tr>
+          </thead>
+          <tbody id="priceBody"></tbody>
+        </table>
+      </div>
+      <p class="note">价格单位见上方标注；跨周的订单按每晚实际日期分别计算，不是一刀切。</p>
+    </div>
+  </section>
+
+  <section class="sec alt" id="calendar">
+    <div class="wrap">
+      <h2>未来房态</h2>
+      <div class="seg" id="calSeg"></div>
+      <div class="cal" id="cal"></div>
+      <p class="cal-legend">
+        <span><i class="dot ok"></i>可订</span>
+        <span><i class="dot few"></i>剩 1–2 间</span>
+        <span><i class="dot full"></i>已满</span>
+        <span><i class="dot wk"></i>周末价</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="sec" id="book">
+    <div class="wrap narrow">
+      <h2>在线预订</h2>
+      <form id="bookForm" class="form" novalidate>
+        <div class="row">
+          <label>入住日期
+            <input type="date" id="checkIn" required>
+          </label>
+          <label>离店日期
+            <input type="date" id="checkOut" required>
+          </label>
+        </div>
+
+        <div class="row">
+          <label>房型
+            <select id="roomType"></select>
+          </label>
+          <label>房间数
+            <input type="number" id="roomCount" min="1" max="11" value="1">
+          </label>
+        </div>
+
+        <div class="row">
+          <label>入住人数
+            <input type="number" id="guests" min="1" value="2">
+          </label>
+          <label>姓名
+            <input type="text" id="guestName" placeholder="怎么称呼您" required>
+          </label>
+        </div>
+
+        <label>手机号
+          <input type="tel" id="guestPhone" inputmode="numeric" placeholder="方便老板联系您确认" required>
+        </label>
+
+        <label>备注（选填）
+          <textarea id="remark" rows="2" placeholder="几点到、有没有老人小孩、要不要停车位"></textarea>
+        </label>
+
+        <div class="summary" id="summary"></div>
+
+        <button class="btn primary block" type="submit" id="submitBtn">提交预订</button>
+        <p class="fine">提交后老板会电话或微信跟您确认，确认才算订上。到店付款，不需要在线支付。</p>
+      </form>
+
+      <div class="success" id="success" hidden>
+        <h3>预订申请已提交</h3>
+        <p id="successMsg"></p>
+        <div class="order-box" id="orderBox"></div>
+        <div class="success-actions">
+          <button class="btn primary" id="copyBtn" type="button">复制订单信息</button>
+          <a class="btn ghost" id="wechatBtn" hidden>加微信发订单</a>
+          <button class="btn ghost" id="againBtn" type="button">再订一间</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt">
+    <div class="wrap narrow">
+      <h2>预订须知</h2>
+      <ul class="rules">
+        <li>房价<strong>含三餐</strong>，早餐、午餐、晚餐都在院内。</li>
+        <li>周五、周六按周末价，周日到周四按平日价。跨周的订单按每晚分别计算。</li>
+        <li>到店付款，提交预订不需要在线支付，也不用交定金。</li>
+        <li>入住需携带身份证，按当地规定实名登记。</li>
+        <li>需要改期或取消，直接打电话说明即可。</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p id="footInfo">立民渔家院</p>
+    <p class="tiny"><a href="admin.html">老板入口</a></p>
+  </div>
+</footer>
+
+<div class="sticky-bar" id="stickyBar">
+  <div>
+    <span class="from" id="fromPrice"></span>
+    <span class="unit" id="fromUnit"></span>
+  </div>
+  <a class="btn primary" href="#book">去预订</a>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

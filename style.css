@@ -1,0 +1,216 @@
+:root{
+  --sea:#0e4b4a;
+  --sea-deep:#0a3635;
+  --sand:#f7f1e6;
+  --sand-2:#efe6d6;
+  --gold:#b9853c;
+  --ink:#17201f;
+  --ink-2:#4b5a58;
+  --line:#ddd2c0;
+  --white:#fff;
+  --ok:#2f7d5d;
+  --few:#c9862a;
+  --full:#b4453c;
+  --radius:14px;
+  --shadow:0 6px 24px rgba(16,42,40,.08);
+}
+
+*{box-sizing:border-box}
+
+[hidden]{display:none !important}
+
+html{scroll-behavior:smooth}
+
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:var(--sand);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+
+img{max-width:100%}
+
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+.wrap.narrow{max-width:620px}
+
+/* ---------- 首屏 ---------- */
+.hero{
+  position:relative;
+  background:
+    radial-gradient(1200px 400px at 80% -10%, rgba(185,133,60,.35), transparent 60%),
+    linear-gradient(180deg,#0a3635 0%,#0e4b4a 55%,#12595a 100%);
+  color:#f3efe6;
+  padding:72px 0 84px;
+  overflow:hidden;
+}
+.hero::after{
+  content:"";
+  position:absolute;left:-5%;right:-5%;bottom:-1px;height:26px;
+  background:var(--sand);
+  border-radius:50% 50% 0 0 / 100% 100% 0 0;
+  opacity:1;
+}
+.eyebrow{
+  font-size:13px;letter-spacing:.28em;text-transform:uppercase;
+  color:#d8c39a;margin:0 0 14px;
+}
+.hero h1{
+  font-size:clamp(34px,8vw,56px);
+  line-height:1.15;margin:0 0 14px;font-weight:700;letter-spacing:.04em;
+}
+.lede{margin:0 0 28px;color:#dfe7e2;font-size:16px}
+.addr{
+  margin:-16px 0 26px;color:#a9bdb8;font-size:13px;letter-spacing:.03em;
+}
+.addr:empty{display:none}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:13px 26px;border-radius:999px;border:1px solid transparent;
+  font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;
+  transition:transform .15s ease,background .2s ease,box-shadow .2s ease;
+  font-family:inherit;
+}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--gold);color:#fff;box-shadow:0 6px 18px rgba(185,133,60,.3)}
+.btn.primary:hover{background:#a8762f}
+.btn.ghost{border-color:rgba(255,255,255,.45);color:#f3efe6;background:transparent}
+.btn.ghost:hover{background:rgba(255,255,255,.1)}
+.sec .btn.ghost{border-color:var(--line);color:var(--ink-2)}
+.sec .btn.ghost:hover{background:#fff}
+.btn.block{width:100%}
+
+/* ---------- 区块 ---------- */
+.sec{padding:56px 0}
+.sec.alt{background:linear-gradient(180deg,#efe6d6,rgba(239,230,214,.35))}
+.sec h2{
+  font-size:24px;margin:0 0 6px;letter-spacing:.03em;
+  position:relative;padding-left:14px;
+}
+.sec h2::before{
+  content:"";position:absolute;left:0;top:6px;bottom:6px;width:4px;
+  background:var(--gold);border-radius:2px;
+}
+.hint{color:var(--ink-2);margin:0 0 22px;font-size:14px}
+.note{color:var(--ink-2);font-size:13px;margin:14px 0 0}
+
+/* ---------- 房型卡 ---------- */
+.cards{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+
+.card{
+  background:var(--white);border-radius:var(--radius);padding:22px;
+  box-shadow:var(--shadow);border:1px solid rgba(221,210,192,.6);
+  display:flex;flex-direction:column;gap:8px;
+}
+.card h3{margin:0;font-size:19px}
+.card .meta{color:var(--ink-2);font-size:14px}
+.card .price{font-size:28px;font-weight:700;color:var(--sea);margin-top:6px}
+.card .price span{font-size:13px;font-weight:500;color:var(--ink-2);margin-left:4px}
+.card .tag{
+  align-self:flex-start;font-size:12px;padding:3px 10px;border-radius:999px;
+  background:rgba(14,75,74,.08);color:var(--sea);
+}
+
+/* ---------- 价格表 ---------- */
+.price-table-wrap{overflow-x:auto;margin-top:22px;border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}
+.price-table{width:100%;border-collapse:collapse;font-size:14px;min-width:420px}
+.price-table th,.price-table td{padding:13px 14px;text-align:left;border-bottom:1px solid #eee5d6}
+.price-table th{background:#fbf7f0;font-weight:600;color:var(--ink-2);font-size:13px}
+.price-table tr:last-child td{border-bottom:0}
+
+/* ---------- 房态日历 ---------- */
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 18px}
+.seg button{
+  border:0;background:transparent;padding:7px 18px;border-radius:999px;
+  font-size:14px;cursor:pointer;color:var(--ink-2);font-family:inherit;
+}
+.seg button.on{background:var(--sea);color:#fff}
+
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .dow{
+  text-align:center;font-size:11px;color:var(--ink-2);padding:4px 0;
+}
+.cal .cell{
+  background:#fff;border:1px solid rgba(221,210,192,.7);border-radius:10px;
+  padding:7px 4px;text-align:center;font-size:12px;min-height:62px;
+  display:flex;flex-direction:column;justify-content:center;gap:2px;
+}
+.cal .cell.empty{background:transparent;border:0}
+.cal .cell .d{font-weight:600;font-size:13px}
+.cal .cell .r{font-size:11px;color:var(--ink-2)}
+.cal .cell.wk{background:#fbf3e4}
+.cal .cell.full{background:#f7e6e4;border-color:#e6c9c5}
+.cal .cell.full .r{color:var(--full)}
+.cal .cell.few .r{color:var(--few)}
+.cal .cell.ok .r{color:var(--ok)}
+
+.cal-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:14px}
+.cal-legend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.dot.ok{background:var(--ok)}
+.dot.few{background:var(--few)}
+.dot.full{background:var(--full)}
+.dot.wk{background:var(--gold)}
+
+/* ---------- 表单 ---------- */
+.form{display:flex;flex-direction:column;gap:16px;background:#fff;padding:24px;border-radius:var(--radius);box-shadow:var(--shadow)}
+.row{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:560px){.row{grid-template-columns:1fr 1fr}}
+label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2);font-weight:500}
+input,select,textarea{
+  font-family:inherit;font-size:16px;color:var(--ink);
+  padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#fdfbf7;
+  width:100%;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(14,75,74,.25);border-color:var(--sea)}
+textarea{resize:vertical}
+
+.summary{
+  background:rgba(14,75,74,.05);border:1px dashed rgba(14,75,74,.25);
+  border-radius:10px;padding:14px 16px;font-size:14px;color:var(--ink-2);
+}
+.summary strong{color:var(--sea);font-size:20px}
+.summary .line{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+
+.fine{font-size:12px;color:var(--ink-2);margin:0;text-align:center}
+
+/* ---------- 成功页 ---------- */
+.success{background:#fff;border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);text-align:center}
+.success h3{margin:0 0 8px;color:var(--ok)}
+.success p{color:var(--ink-2);margin:0 0 18px;font-size:14px}
+.order-box{
+  text-align:left;background:#fbf7f0;border-radius:10px;padding:16px;
+  font-size:14px;line-height:1.9;white-space:pre-wrap;margin-bottom:18px;
+  border:1px solid #eee1cd;
+}
+.success-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- 须知 ---------- */
+.rules{margin:6px 0 0;padding-left:20px;color:var(--ink-2);font-size:15px}
+.rules li{margin-bottom:10px}
+.rules strong{color:var(--ink)}
+
+/* ---------- 页脚 ---------- */
+.foot{background:var(--sea-deep);color:#c9d6d2;padding:26px 0 100px;font-size:13px}
+.foot p{margin:0}
+.foot .tiny{margin-top:8px;font-size:12px;opacity:.6}
+.foot a{color:#c9d6d2}
+
+/* ---------- 底部固定条 ---------- */
+.sticky-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+  background:rgba(10,54,53,.96);color:#f3efe6;
+  backdrop-filter:blur(8px);
+  transform:translateY(110%);transition:transform .25s ease;
+}
+.sticky-bar.show{transform:translateY(0)}
+.sticky-bar .from{font-size:20px;font-weight:700;color:#e2c48d}
+.sticky-bar .unit{font-size:12px;color:#b9c9c5;margin-left:4px}
+.sticky-bar .btn{padding:10px 22px;font-size:14px}
+@media(min-width:860px){.sticky-bar{display:none}}

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>老板入口 · 立民渔家院</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css">
+<style>
+  .gate{max-width:360px;margin:80px auto;padding:28px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);text-align:center}
+  .gate h2{margin:0 0 6px;font-size:20px}
+  .gate p{color:var(--ink-2);font-size:13px;margin:0 0 18px}
+  .gate input{text-align:center;letter-spacing:.4em;font-size:20px}
+  .admin{padding:32px 0 80px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+  .stat{background:#fff;border-radius:12px;padding:14px;text-align:center;box-shadow:var(--shadow)}
+  .stat b{display:block;font-size:22px;color:var(--sea)}
+  .stat span{font-size:12px;color:var(--ink-2)}
+  .ord{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow);font-size:14px}
+  .ord .top{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .ord .id{font-weight:700;color:var(--sea)}
+  .ord .st{font-size:12px;padding:2px 9px;border-radius:999px;background:#f1ece2;color:var(--ink-2)}
+  .ord .st.pending{background:#fdf0d9;color:var(--few)}
+  .ord .st.confirmed{background:#e3f2ea;color:var(--ok)}
+  .ord .st.cancelled{background:#f6e7e5;color:var(--full)}
+  .ord .kv{color:var(--ink-2);line-height:1.9}
+  .ord .kv b{color:var(--ink);font-weight:600}
+  .ord .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .ord .acts button{border:1px solid var(--line);background:#fdfbf7;border-radius:8px;padding:7px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+  .ord .acts button.ok{border-color:#bcdfcd;color:var(--ok)}
+  .ord .acts button.no{border-color:#e8cfcb;color:var(--full)}
+  .empty{text-align:center;color:var(--ink-2);padding:40px 0;font-size:14px}
+  .tip{background:#fbf3e4;border:1px solid #eadcc2;border-radius:10px;padding:12px 14px;font-size:13px;color:#7a5f33;margin-bottom:18px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<div id="gate" class="gate">
+  <h2>老板入口</h2>
+  <p>输入管理密码</p>
+  <input type="password" id="pw" inputmode="numeric" autocomplete="current-password">
+  <button class="btn primary block" id="pwBtn" style="margin-top:14px">进入</button>
+</div>
+
+<div id="panel" class="admin wrap" hidden>
+  <h2 style="font-size:22px;margin:0 0 4px">今日房态与订单</h2>
+  <p style="color:var(--ink-2);font-size:13px;margin:0 0 18px" id="dateLine"></p>
+
+  <div class="tip">
+    这份后台读取的是<strong>这台设备</strong>浏览器里的订单。顾客在自己手机上下单时，订单存在他手机里，你这边看不到——所以正式使用时请把「订单自动发到邮箱」打开（data.js 里填 formEndpoint），或者让顾客下单后把订单截图发微信。
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="stPending">0</b><span>待确认</span></div>
+    <div class="stat"><b id="stConfirmed">0</b><span>已确认</span></div>
+    <div class="stat"><b id="stMoney">¥0</b><span>已确认房费</span></div>
+  </div>
+
+  <div id="list"></div>
+
+  <p style="text-align:center;margin-top:26px"><a href="index.html" style="color:var(--ink-2);font-size:13px">← 回到预订页</a></p>
+</div>
+
+<script src="data.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
