@@ -24,7 +24,7 @@ const CONFIG = {
   // 订单自动发到邮箱：填上后每笔预订都会邮件通知你，免费。
   // 用法：把下面的邮箱换成你的，第一次收到邮件时点一下激活链接即可。
   // 例如 'https://formsubmit.co/ajax/123456@qq.com'
-  formEndpoint: 'https://formsubmit.co/ajax/871627659@qq.com',
+  formEndpoint: 'https://formsubmit.co/ajax/469750544@qq.com',
 
   // 订单自动发到微信：需要企业微信机器人或 Server酱，先留空
   webhook: '',
