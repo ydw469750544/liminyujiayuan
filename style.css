@@ -149,6 +149,18 @@ img{max-width:100%}
 .cal .cell.few .r{color:var(--few)}
 .cal .cell.ok .r{color:var(--ok)}
 
+/* 日历可点选 */
+.cal .cell{cursor:pointer;transition:background .15s ease,transform .1s ease}
+.cal .cell:active{transform:scale(.96)}
+.cal .cell.sel{background:#e2efe9;border-color:#a6c9b8}
+.cal .cell.sel .d{color:var(--sea)}
+.cal .cell.sel .r{color:var(--sea)}
+.cal .cell.full{cursor:not-allowed}
+
+.cal-pick{margin:16px 0 0;font-size:14px;color:var(--ink-2)}
+.cal-pick b{color:var(--sea)}
+.cal-pick a{color:var(--gold);font-weight:600;text-decoration:none}
+
 .cal-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);margin-top:14px}
 .cal-legend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .dot.ok{background:var(--ok)}

@@ -30,11 +30,24 @@
   .ol b{color:var(--ink)}
   .warn{background:#fdf0d9;border:1px solid #eedcbe;border-radius:10px;padding:12px 14px;font-size:13px;color:#7a5f33;line-height:1.75;margin-top:14px}
   .sel-count{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+  .gate{max-width:340px;margin:70px auto;padding:28px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);text-align:center}
+  .gate h2{margin:0 0 6px;font-size:20px}
+  .gate p{color:var(--ink-2);font-size:13px;margin:0 0 16px}
+  .gate input{text-align:center;letter-spacing:.4em;font-size:20px}
+  .gate .err{color:var(--full);font-size:13px;margin:10px 0 0}
 </style>
 </head>
 <body>
 
-<div class="admin wrap narrow">
+<div id="gate" class="gate">
+  <h2>老板设置</h2>
+  <p>输入密码</p>
+  <input type="password" id="pw" inputmode="numeric" autocomplete="current-password">
+  <button class="btn primary block" id="pwBtn" type="button" style="margin-top:14px">进入</button>
+  <p class="err" id="pwErr" hidden>密码不对，再试一次</p>
+</div>
+
+<div class="admin wrap narrow" id="panel" hidden>
 
   <h2 style="font-size:22px;margin:0 0 6px">标满房</h2>
   <p class="lead">哪天不接单了，就在下面点一下，生成一段文字，贴到网站的 <b>data.js</b> 里。贴上去以后，全国任何人打开都能看到那天「满」，也提交不了。</p>

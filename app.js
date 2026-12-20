@@ -103,6 +103,9 @@ function renderCalendar(typeKey) {
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const dowNames = ['日', '一', '二', '三', '四', '五', '六'];
 
+  const ci = $('checkIn').value;
+  const co = $('checkOut').value;
+
   let html = dowNames.map(d => `<div class="dow">${d}</div>`).join('');
   const offset = start.getDay();
   for (let i = 0; i < offset; i++) html += `<div class="cell empty"></div>`;
@@ -114,20 +117,64 @@ function renderCalendar(typeKey) {
     const ds = toStr(d);
     const wk = isWeekend(ds);
     const full = isFullDate(ds);
+    const picked = !!(ci && co && ds >= ci && ds < co);
 
     let cls = 'cell';
     if (wk) cls += ' wk';
     if (full) cls += ' full';
-    else cls += ' ok';
+    if (picked) cls += ' sel';
 
     const price = type.price[wk ? 'weekend' : 'weekday'];
     const label = full ? '满' : '¥' + price;
-    html += `<div class="${cls}">
+    html += `<div class="${cls}" data-d="${ds}">
       <span class="d">${d.getDate()}</span>
       <span class="r">${label}</span>
     </div>`;
   }
   $('cal').innerHTML = html;
+
+  $('cal').querySelectorAll('[data-d]').forEach(el => {
+    el.addEventListener('click', () => pickDate(el.dataset.d));
+  });
+
+  renderCalHint();
+}
+
+// 点日历选房：第一次点＝入住日，第二次点更晚的日期＝离店日
+let pickStep = 0;
+
+function pickDate(ds) {
+  if (isFullDate(ds)) {
+    alert(ds.replace(/-/g, '/') + ' 已经满房了，请换一天');
+    return;
+  }
+  const ci = $('checkIn').value;
+
+  if (pickStep === 1 && ci && ds > ci) {
+    $('checkOut').value = ds;
+    pickStep = 0;
+  } else {
+    $('checkIn').value = ds;
+    $('checkOut').value = addDays(ds, 1);
+    pickStep = 1;
+  }
+  onFormChange();
+}
+
+function renderCalHint() {
+  const el = $('calHint');
+  if (!el) return;
+  const ci = $('checkIn').value;
+  const co = $('checkOut').value;
+  const n = nightCount(ci, co);
+  if (ci && co && n > 0) {
+    const tail = pickStep === 1
+      ? ' · 再点一天就是离店日'
+      : ' · <a href="#book">去填信息 →</a>';
+    el.innerHTML = `已选 <b>${ci.replace(/-/g, '/')}</b> 入住、<b>${co.replace(/-/g, '/')}</b> 离店，共 ${n} 晚${tail}`;
+  } else {
+    el.textContent = '点日历上的日期，直接选入住日';
+  }
 }
 
 /* ---------- 表单 ---------- */
@@ -144,8 +191,8 @@ function initForm() {
   $('checkOut').value = addDays(today, 2);
 
   ['checkIn', 'checkOut', 'roomType', 'roomCount', 'guests'].forEach(id => {
-    $(id).addEventListener('change', onFormChange);
-    $(id).addEventListener('input', onFormChange);
+    $(id).addEventListener('change', () => { pickStep = 0; onFormChange(); });
+    $(id).addEventListener('input', () => { pickStep = 0; onFormChange(); });
   });
   onFormChange();
 }
@@ -197,6 +244,7 @@ function onFormChange() {
     html += `<div class="line"><span>以上为房价估算，房间是否还有要等老板确认</span></div>`;
   }
   $('summary').innerHTML = html;
+  renderCalendar(currentType);
 }
 
 /* ---------- 提交 ---------- */

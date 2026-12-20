@@ -8,8 +8,36 @@ const $ = (id) => document.getElementById(id);
 // 从当前 data.js 读出已满日期，作为初始状态
 const selected = new Set(FULL_SET);
 const DAYS = 60;
+const OK_KEY = 'lm_admin_ok';
 
 function init() {
+  if (sessionStorage.getItem(OK_KEY) === '1') {
+    openPanel();
+  } else {
+    $('gate').hidden = false;
+    $('panel').hidden = true;
+    $('pwBtn').addEventListener('click', tryPass);
+    $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') tryPass(); });
+    $('pw').focus();
+  }
+}
+
+function tryPass() {
+  const v = $('pw').value.trim();
+  if (v === String(CONFIG.adminPass)) {
+    $('pwErr').hidden = true;
+    sessionStorage.setItem(OK_KEY, '1');
+    openPanel();
+  } else {
+    $('pwErr').hidden = false;
+    $('pw').value = '';
+    $('pw').focus();
+  }
+}
+
+function openPanel() {
+  $('gate').hidden = true;
+  $('panel').hidden = false;
   renderCal();
   renderCode();
   $('copyBtn').addEventListener('click', copyCode);
