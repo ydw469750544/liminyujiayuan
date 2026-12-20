@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>老板设置 · 立民渔家院</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <style>
   .admin{padding:28px 0 80px}
   .lead{color:var(--ink-2);font-size:14px;margin:0 0 22px}
@@ -35,6 +35,17 @@
   .gate p{color:var(--ink-2);font-size:13px;margin:0 0 16px}
   .gate input{text-align:center;letter-spacing:.4em;font-size:20px}
   .gate .err{color:var(--full);font-size:13px;margin:10px 0 0}
+  .small{color:var(--ink-2);font-size:13px;line-height:1.8;margin:0 0 12px}
+  .small a{color:var(--sea)}
+  .fold{border:1px solid #ece0cc;border-radius:10px;padding:0 14px;margin-top:16px;background:#fdfaf4}
+  .fold summary{cursor:pointer;font-size:13.5px;color:var(--ink);padding:12px 0;font-weight:600}
+  .fold[open]{padding-bottom:8px}
+  .fold input{width:100%;margin:4px 0 10px}
+  .ghmsg{font-size:13.5px;line-height:1.7;margin:12px 0 0;min-height:0}
+  .ghmsg.ok{color:#2c7a5b}
+  .ghmsg.err{color:var(--full)}
+  .ghmsg.busy{color:var(--ink-2)}
+  .ghmsg a{color:var(--sea)}
 </style>
 </head>
 <body>
@@ -60,18 +71,36 @@
   </div>
 
   <div class="step">
-    <h3><i>2</i>复制这段代码</h3>
-    <div class="code" id="code"></div>
-    <button class="btn primary" id="copyBtn" type="button">复制代码</button>
+    <h3><i>2</i>一键保存到网站</h3>
+    <p class="small">点下面这个按钮，网站上的满房日期就自动改好了，不用复制、不用打开 GitHub。大约 1 分钟后生效。</p>
+    <button class="btn primary block" id="saveBtn" type="button">保存到网站（自动）</button>
+    <p class="ghmsg" id="ghMsg"></p>
+
+    <details class="fold" id="tokenBox">
+      <summary>第一次用：填一次 GitHub 令牌（以后不用再填）</summary>
+      <ol class="ol">
+        <li>点开 <a href="https://github.com/settings/tokens/new?scopes=repo&amp;description=liminyujiayuan-admin" target="_blank" rel="noopener">这个链接生成令牌</a>（可能要先登录 GitHub）</li>
+        <li>页面里 <b>Note</b> 随便写，<b>Expiration</b> 选 <b>No expiration</b></li>
+        <li>下面的勾选框里，把 <b>repo</b> 这一整行勾上</li>
+        <li>拉到最底点绿色 <b>Generate token</b>，复制以 <b>ghp_</b> 开头的那一串</li>
+        <li>粘到下面这个框里，点「保存令牌」</li>
+      </ol>
+      <input type="password" id="ghToken" placeholder="粘贴 ghp_ 开头的令牌" autocomplete="off">
+      <button class="btn" id="saveToken" type="button">保存令牌</button>
+      <p class="small" id="tokenState"></p>
+      <p class="small">令牌只存在你自己这台手机/电脑的浏览器里，不会写进网页，也不会公开。</p>
+    </details>
   </div>
 
   <div class="step">
-    <h3><i>3</i>贴到网站上（1 分钟）</h3>
-    <p class="go">
-      <a class="btn primary block" href="https://github.com/ydw469750544/liminyujiayuan/edit/main/data.js" target="_blank" rel="noopener">点这里直接打开 data.js 编辑页 →</a>
+    <h3><i>3</i>备用办法：手动复制粘贴</h3>
+    <p class="small">一键保存用不了的时候，用这个老办法。</p>
+    <div class="code" id="code"></div>
+    <button class="btn" id="copyBtn" type="button">复制代码</button>
+    <p class="go" style="margin-top:14px">
+      <a class="btn primary block" href="https://github.com/ydw469750544/liminyujiayuan/edit/main/data.js" target="_blank" rel="noopener">打开 data.js 编辑页 →</a>
     </p>
     <ol class="ol">
-      <li>点上面这个按钮（第一次要在 GitHub 登录一次，之后手机就记住了）</li>
       <li>打开后<b>最上面几行</b>就是 <b>fullDates: [</b>，把方括号里的内容全删掉，粘贴刚复制的</li>
       <li>页面拉到最底下，点绿色 <b>Commit changes</b></li>
       <li>等 1 分钟，回到订房页刷新，那天就显示「满」了</li>
@@ -85,7 +114,7 @@
   <p style="text-align:center;margin-top:26px"><a href="index.html" style="color:var(--ink-2);font-size:13px">← 回到订房页</a></p>
 </div>
 
-<script src="data.js?v=3"></script>
-<script src="admin.js?v=3"></script>
+<script src="data.js?v=4"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>

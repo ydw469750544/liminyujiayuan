@@ -41,6 +41,156 @@ function openPanel() {
   renderCal();
   renderCode();
   $('copyBtn').addEventListener('click', copyCode);
+  $('saveBtn').addEventListener('click', saveToSite);
+  $('saveToken').addEventListener('click', saveToken);
+  $('ghToken').addEventListener('keydown', e => { if (e.key === 'Enter') saveToken(); });
+  showTokenState();
+}
+
+/* ---------- 一键保存到 GitHub ---------- */
+const REPO = 'ydw469750544/liminyujiayuan';
+const BRANCH = 'main';
+const FILE = 'data.js';
+const TOKEN_KEY = 'lm_gh_token';
+
+function getToken() {
+  try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; }
+}
+
+function showTokenState() {
+  const has = !!getToken();
+  $('tokenState').textContent = has
+    ? '令牌已保存，可以直接用「保存到网站」了。想换新令牌就在上面粘一个再保存。'
+    : '还没填令牌，填一次就能一键保存。';
+  $('tokenBox').open = !has;
+  $('saveBtn').textContent = has ? '保存到网站（自动）' : '先填一次令牌，之后就能一键保存';
+}
+
+function saveToken() {
+  const v = $('ghToken').value.trim();
+  if (!/^(ghp_|github_pat_)/.test(v) || v.length < 20) {
+    setMsg('这不像 GitHub 令牌，应该以 ghp_ 或 github_pat_ 开头，长约 40 位。', 'err');
+    return;
+  }
+  try {
+    localStorage.setItem(TOKEN_KEY, v);
+    $('ghToken').value = '';
+    setMsg('令牌已保存，以后点「保存到网站」就行。', 'ok');
+    showTokenState();
+  } catch (e) {
+    setMsg('这台浏览器不让保存，可能是无痕模式。请换普通模式再试。', 'err');
+  }
+}
+
+function setMsg(html, kind) {
+  const el = $('ghMsg');
+  el.className = 'ghmsg' + (kind ? ' ' + kind : '');
+  el.innerHTML = html;
+}
+
+function b64encode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function b64decode(b64) {
+  const bin = atob(String(b64).replace(/\s/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+// 把 data.js 里的 fullDates 段落换成当前选中的日期
+function replaceFullDates(text) {
+  const re = /[ \t]*fullDates: \[[\s\S]*?\n[ \t]*\]/;
+  if (!re.test(text)) throw new Error('NOT_FOUND');
+  return text.replace(re, renderCodeText());
+}
+
+async function saveToSite() {
+  const token = getToken();
+  if (!token) {
+    $('tokenBox').open = true;
+    setMsg('先在上面填一次 GitHub 令牌，填完就能一键保存了。', 'err');
+    $('ghToken').focus();
+    return;
+  }
+
+  const btn = $('saveBtn');
+  const idle = '保存到网站（自动）';
+  btn.disabled = true;
+  btn.textContent = '正在保存…';
+  setMsg('正在保存，请稍等…', 'busy');
+
+  const api = `https://api.github.com/repos/${REPO}/contents/${FILE}`;
+  const headers = {
+    'Authorization': 'Bearer ' + token,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const g = await fetch(`${api}?ref=${BRANCH}&t=${Date.now()}`, { headers, cache: 'no-store' });
+      if (g.status === 401) throw new Error('TOKEN_BAD');
+      if (g.status === 404) throw new Error('NO_REPO');
+      if (!g.ok) throw new Error('GET_' + g.status);
+
+      const info = await g.json();
+      const oldText = b64decode(info.content);
+      const newText = replaceFullDates(oldText);
+      if (newText === oldText) {
+        setMsg('网站上已经是这些日期了，不用重复保存。', 'ok');
+        return;
+      }
+
+      const nights = selected.size;
+      const msg = nights
+        ? `标满房：共 ${nights} 天（${compress(selected).join('、')}）`
+        : '标满房：清空，全部日期恢复接单';
+
+      const p = await fetch(api, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          message: msg,
+          content: b64encode(newText),
+          sha: info.sha,
+          branch: BRANCH
+        })
+      });
+
+      if (p.status === 409 && attempt === 0) continue; // 别人刚改过，重读一次再试
+      if (p.status === 401) throw new Error('TOKEN_BAD');
+      if (p.status === 403 || p.status === 404) throw new Error('NO_PERM');
+      if (!p.ok) throw new Error('PUT_' + p.status);
+
+      const done = await p.json();
+      const url = done.commit && done.commit.html_url ? done.commit.html_url : '';
+      setMsg(
+        (nights ? `已保存：${nights} 天标为满房。` : '已保存：满房日期已清空。') +
+        '约 1 分钟后网站生效（顾客刷新就能看到）。' +
+        (url ? ` <a href="${url}" target="_blank" rel="noopener">看这次修改记录</a>` : ''),
+        'ok'
+      );
+      return;
+    }
+    setMsg('保存失败：网站文件正好被别人改了，请再点一次。', 'err');
+  } catch (e) {
+    const m = String(e && e.message || e);
+    let text = '保存失败：' + m;
+    if (m === 'TOKEN_BAD') text = '令牌无效或已过期。去 GitHub 重新生成一个，粘到上面再保存。';
+    else if (m === 'NO_REPO' || m === 'NO_PERM') text = '这个令牌没有改这个仓库的权限。生成令牌时要把 <b>repo</b> 勾上。';
+    else if (m === 'NOT_FOUND') text = '网站上没找到 fullDates 这一段，可能被改坏了。先用下面的备用办法看一眼 data.js。';
+    else if (m.indexOf('GET_') === 0 || m.indexOf('PUT_') === 0) text = 'GitHub 那边拒绝了（' + m + '）。等一会儿再试，或用下面的备用办法。';
+    else if (m.indexOf('Failed to fetch') > -1 || m.indexOf('NetworkError') > -1) text = '连不上 GitHub，检查一下手机网络，再点一次。';
+    setMsg(text, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = idle;
+  }
 }
 
 function renderCal() {
@@ -108,12 +258,16 @@ function compress(dates) {
   return out;
 }
 
-function renderCode() {
+function renderCodeText() {
   const parts = compress(selected);
   const body = parts.length
     ? parts.map(p => `    '${p}'`).join(',\n')
     : '';
-  $('code').textContent = `  fullDates: [\n${body}${body ? '\n' : ''}  ]`;
+  return `  fullDates: [\n${body}${body ? '\n' : ''}  ]`;
+}
+
+function renderCode() {
+  $('code').textContent = renderCodeText();
 }
 
 function copyCode() {
