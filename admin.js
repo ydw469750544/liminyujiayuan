@@ -1,89 +1,119 @@
 /* ============================================================
-   立民渔家院 · 老板后台
+   立民渔家院 · 老板设置页
+   作用：点选满房日期 → 生成 data.js 里 fullDates 的代码
    ============================================================ */
 
 const $ = (id) => document.getElementById(id);
-const KEY = 'lm_admin_ok';
 
-function gatePass() {
-  const pw = $('pw').value.trim();
-  if (pw === CONFIG.adminPass) {
-    sessionStorage.setItem(KEY, '1');
-    openPanel();
-  } else {
-    alert('密码不对');
-    $('pw').value = '';
-  }
+// 从当前 data.js 读出已满日期，作为初始状态
+const selected = new Set(FULL_SET);
+const DAYS = 60;
+
+function init() {
+  renderCal();
+  renderCode();
+  $('copyBtn').addEventListener('click', copyCode);
 }
 
-function openPanel() {
-  $('gate').hidden = true;
-  $('panel').hidden = false;
-  const d = new Date();
-  $('dateLine').textContent = `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · ${ROOM_TYPES.map(t => t.name + ' ' + t.rooms.length + ' 间').join(' / ')}`;
-  render();
-}
+function renderCal() {
+  const today = new Date();
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const dowNames = ['日', '一', '二', '三', '四', '五', '六'];
 
-function render() {
-  const orders = loadOrders();
+  let html = dowNames.map(d => `<div class="dow">${d}</div>`).join('');
+  const offset = start.getDay();
+  for (let i = 0; i < offset; i++) html += `<div class="cell empty"></div>`;
 
-  const pending = orders.filter(o => o.status === 'pending');
-  const confirmed = orders.filter(o => o.status === 'confirmed');
-  $('stPending').textContent = pending.length;
-  $('stConfirmed').textContent = confirmed.length;
-  $('stMoney').textContent = money(confirmed.reduce((s, o) => s + Number(o.total), 0));
+  for (let i = 0; i < DAYS; i++) {
+    const d = new Date(start);
+    d.setDate(d.getDate() + i);
+    const ds = toStr(d);
+    const wk = isWeekend(ds);
+    const on = selected.has(ds);
+    const isToday = i === 0;
 
-  if (!orders.length) {
-    $('list').innerHTML = '<div class="empty">暂时没有订单。<br>顾客在这台设备上下单后会显示在这里。</div>';
-    return;
+    let cls = 'cell';
+    if (wk) cls += ' wk';
+    if (on) cls += ' on';
+
+    let label = '';
+    if (on) label = '已满';
+    else if (isToday) label = '今天';
+    else if (wk) label = '周末';
+
+    html += `<div class="${cls}" data-d="${ds}">
+      <span class="d">${d.getDate()}</span>
+      <span class="r">${label}</span>
+    </div>`;
   }
 
-  const map = { pending: '待确认', confirmed: '已确认', cancelled: '已取消' };
-
-  $('list').innerHTML = orders.map(o => `
-    <div class="ord">
-      <div class="top">
-        <span class="id">${o.id}</span>
-        <span class="st ${o.status}">${map[o.status] || o.status}</span>
-      </div>
-      <div class="kv">
-        <b>${o.typeName}</b> × ${o.roomCount} 间 · ${o.guests} 人<br>
-        ${o.checkIn.replace(/-/g, '/')} → ${o.checkOut.replace(/-/g, '/')}（${o.nights} 晚）<br>
-        房费 <b>${money(o.total)}</b> · ${CONFIG.mealNote}<br>
-        ${o.name} · <a href="tel:${o.phone}" style="color:var(--sea)">${o.phone}</a>${o.remark ? '<br>备注：' + o.remark : ''}
-      </div>
-      <div class="acts">
-        ${o.status !== 'confirmed' ? `<button class="ok" data-act="confirm" data-id="${o.id}">确认接单</button>` : ''}
-        ${o.status !== 'cancelled' ? `<button class="no" data-act="cancel" data-id="${o.id}">取消</button>` : ''}
-        <button data-act="copy" data-id="${o.id}">复制</button>
-      </div>
-    </div>
-  `).join('');
-
-  $('list').querySelectorAll('button[data-act]').forEach(b => {
-    b.addEventListener('click', () => {
-      const orders = loadOrders();
-      const o = orders.find(x => x.id === b.dataset.id);
-      if (!o) return;
-      if (b.dataset.act === 'confirm') o.status = 'confirmed';
-      if (b.dataset.act === 'cancel') {
-        if (!confirm('确定取消这个订单？取消后房间会重新放出。')) return;
-        o.status = 'cancelled';
-      }
-      if (b.dataset.act === 'copy') {
-        const text = `${o.id} ${o.typeName}×${o.roomCount}间 ${o.checkIn}至${o.checkOut} ${o.guests}人 ${o.name} ${o.phone} ${money(o.total)}`;
-        navigator.clipboard?.writeText(text);
-        b.textContent = '已复制';
-        setTimeout(() => b.textContent = '复制', 1500);
-        return;
-      }
-      saveOrders(orders);
-      render();
+  const cal = $('cal');
+  cal.innerHTML = html;
+  cal.querySelectorAll('[data-d]').forEach(el => {
+    el.addEventListener('click', () => {
+      const ds = el.dataset.d;
+      if (selected.has(ds)) selected.delete(ds);
+      else selected.add(ds);
+      renderCal();
+      renderCode();
     });
   });
+
+  $('count').textContent = selected.size
+    ? `已选 ${selected.size} 天满房`
+    : '还没选，等于全部日期都在接单';
 }
 
-$('pwBtn').addEventListener('click', gatePass);
-$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') gatePass(); });
+// 把连续日期压成 '2026-10-01..2026-10-03'
+function compress(dates) {
+  const arr = Array.from(dates).sort();
+  const out = [];
+  let start = null, prev = null;
 
-if (sessionStorage.getItem(KEY) === '1') openPanel();
+  arr.forEach(d => {
+    if (start === null) { start = d; prev = d; return; }
+    if (addDays(prev, 1) === d) { prev = d; return; }
+    out.push(start === prev ? start : start + '..' + prev);
+    start = d; prev = d;
+  });
+  if (start !== null) out.push(start === prev ? start : start + '..' + prev);
+  return out;
+}
+
+function renderCode() {
+  const parts = compress(selected);
+  const body = parts.length
+    ? parts.map(p => `    '${p}'`).join(',\n')
+    : '';
+  $('code').textContent = `  fullDates: [\n${body}${body ? '\n' : ''}  ]`;
+}
+
+function copyCode() {
+  const text = $('code').textContent;
+  const btn = $('copyBtn');
+  const idle = '复制代码';
+  const done = () => {
+    btn.textContent = '已复制，去粘贴';
+    setTimeout(() => { btn.textContent = idle; }, 2000);
+  };
+
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(done).catch(fallback);
+  } else {
+    fallback();
+  }
+
+  function fallback() {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); }
+    catch (e) { alert('复制不了，请长按代码手动全选复制'); }
+    document.body.removeChild(ta);
+  }
+}
+
+init();

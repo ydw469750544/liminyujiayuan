@@ -17,10 +17,9 @@
   <div class="wrap">
     <p class="eyebrow" id="eyebrow">渔家院 · 住宿含三餐</p>
     <h1 id="siteName">立民渔家院</h1>
-    <p class="lede">2 人间双床房、4 人间大床房，共 16 间。<br>房价含三餐，平日与周末分开计价。</p>
-    <p class="addr" id="heroAddr"></p>
+    <p class="lede">2 人间双床房、4 人间大床房，共 16 间。<br>房价含三餐，平日与周末分开计价。<br><span style="font-size:14px;color:#a9bdb8">网上填申请，老板回电话确认后留房。</span></p>    <p class="addr" id="heroAddr"></p>
     <div class="hero-actions">
-      <a class="btn primary" href="#book">在线预订</a>
+      <a class="btn primary" href="#book">填预订申请</a>
       <a class="btn ghost" id="callBtn" href="tel:" hidden>打电话</a>
     </div>
   </div>
@@ -47,21 +46,22 @@
 
   <section class="sec alt" id="calendar">
     <div class="wrap">
-      <h2>未来房态</h2>
+      <h2>价格日历</h2>
+      <p class="hint">每天的房价一目了然；标了「满」的日期老板已经停售，请换一天。</p>
       <div class="seg" id="calSeg"></div>
       <div class="cal" id="cal"></div>
       <p class="cal-legend">
-        <span><i class="dot ok"></i>可订</span>
-        <span><i class="dot few"></i>剩 1–2 间</span>
-        <span><i class="dot full"></i>已满</span>
-        <span><i class="dot wk"></i>周末价</span>
+        <span><i class="dot ok"></i>平日价</span>
+        <span><i class="dot wk"></i>周末价（周五、周六）</span>
+        <span><i class="dot full"></i>已满，勿订</span>
       </p>
+      <p class="note">房间是老板手工排的，价格日历看得到、房间够不够还要老板点头。填完申请后请等电话，<strong>接到确认电话才算订上</strong>。</p>
     </div>
   </section>
 
   <section class="sec" id="book">
     <div class="wrap narrow">
-      <h2>在线预订</h2>
+      <h2>填写预订申请</h2>
       <form id="bookForm" class="form" novalidate>
         <div class="row">
           <label>入住日期
@@ -100,7 +100,7 @@
 
         <div class="summary" id="summary"></div>
 
-        <button class="btn primary block" type="submit" id="submitBtn">提交预订</button>
+        <button class="btn primary block" type="submit" id="submitBtn">提交预订申请</button>
         <p class="fine">提交后老板会电话或微信跟您确认，确认才算订上。到店付款，不需要在线支付。</p>
       </form>
 
@@ -135,7 +135,7 @@
 <footer class="foot">
   <div class="wrap">
     <p id="footInfo">立民渔家院</p>
-    <p class="tiny"><a href="admin.html">老板入口</a></p>
+    <p class="tiny"><a href="admin.html">老板设置（标满房）</a></p>
   </div>
 </footer>
 

@@ -29,8 +29,15 @@ const CONFIG = {
   // 订单自动发到微信：需要企业微信机器人或 Server酱，先留空
   webhook: '',
 
-  // 后台管理密码，自己改掉
-  adminPass: '1234'
+  /* 已满房日期（手动维护）
+     这是整个网站唯一真实的"房态"来源：写在这里的日期，所有顾客打开页面都能看到"满"，
+     并且无法提交预订申请。因为这些字是写在网页文件里的，跟谁打开、用什么手机没关系。
+     格式：单个日期写 '2026-10-01'；连着几天写 '2026-10-01..2026-10-03'。
+     改完保存、上传到 GitHub，大约 1 分钟后线上生效。
+     不会写不要紧：打开 admin.html 点日期，会直接生成这段代码，复制粘贴过来就行。 */
+  fullDates: [
+    // '2026-10-01..2026-10-03',
+  ]
 };
 
 const ROOM_TYPES = [
@@ -111,15 +118,43 @@ function saveOrders(list) {
   localStorage.setItem('lm_orders', JSON.stringify(list));
 }
 
-// 某个房型在某一晚已订出的间数
-function bookedOn(typeKey, dateStr, orders) {
-  return orders
-    .filter(o => o.status !== 'cancelled' && o.typeKey === typeKey)
-    .filter(o => dateStr >= o.checkIn && dateStr < o.checkOut)
-    .reduce((s, o) => s + Number(o.roomCount || 0), 0);
+// ===== 满房日期 =====
+// 把 CONFIG.fullDates 里的 '2026-10-01' 和 '2026-10-01..2026-10-03' 展开成一个日期集合
+function expandFullDates(list) {
+  const set = new Set();
+  (list || []).forEach(item => {
+    const s = String(item).trim();
+    if (!s) return;
+    if (s.indexOf('..') > -1) {
+      const parts = s.split('..');
+      let cur = parts[0].trim();
+      const end = parts[1].trim();
+      let guard = 0;
+      while (cur && cur <= end && guard < 400) {
+        set.add(cur);
+        cur = addDays(cur, 1);
+        guard++;
+      }
+    } else {
+      set.add(s);
+    }
+  });
+  return set;
 }
 
-function remainOn(typeKey, dateStr, orders) {
-  const type = typeByKey(typeKey);
-  return Math.max(0, type.rooms.length - bookedOn(typeKey, dateStr, orders));
+const FULL_SET = expandFullDates(CONFIG.fullDates);
+
+// 某一天是不是已满
+function isFullDate(dateStr) {
+  return FULL_SET.has(dateStr);
+}
+
+// 一段入住区间里第一个满房的日子，没有就返回空字符串
+function firstFullNight(checkIn, checkOut) {
+  const nights = nightCount(checkIn, checkOut);
+  for (let i = 0; i < nights; i++) {
+    const ds = addDays(checkIn, i);
+    if (isFullDate(ds)) return ds;
+  }
+  return '';
 }

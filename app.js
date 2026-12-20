@@ -98,7 +98,7 @@ function renderCalSeg() {
 }
 
 function renderCalendar(typeKey) {
-  const orders = loadOrders();
+  const type = typeByKey(typeKey);
   const today = new Date();
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const dowNames = ['日', '一', '二', '三', '四', '五', '六'];
@@ -112,15 +112,16 @@ function renderCalendar(typeKey) {
     const d = new Date(start);
     d.setDate(d.getDate() + i);
     const ds = toStr(d);
-    const remain = remainOn(typeKey, ds, orders);
     const wk = isWeekend(ds);
+    const full = isFullDate(ds);
+
     let cls = 'cell';
     if (wk) cls += ' wk';
-    if (remain === 0) cls += ' full';
-    else if (remain <= 2) cls += ' few';
+    if (full) cls += ' full';
     else cls += ' ok';
 
-    const label = remain === 0 ? '满' : `剩${remain}`;
+    const price = type.price[wk ? 'weekend' : 'weekday'];
+    const label = full ? '满' : '¥' + price;
     html += `<div class="${cls}">
       <span class="d">${d.getDate()}</span>
       <span class="r">${label}</span>
@@ -166,15 +167,10 @@ function onFormChange() {
   const rooms = Math.max(1, Number($('roomCount').value) || 1);
   const guests = Math.max(1, Number($('guests').value) || 1);
 
-  const orders = loadOrders();
   const nights = nightCount(checkIn, checkOut);
 
-  // 逐晚查剩余
-  let lackDate = '';
-  for (let i = 0; i < nights; i++) {
-    const ds = addDays(checkIn, i);
-    if (remainOn(typeKey, ds, orders) < rooms) { lackDate = ds; break; }
-  }
+  // 老板手工标了满房的日期，直接提示换日子
+  const fullNight = (checkIn && checkOut && nights > 0) ? firstFullNight(checkIn, checkOut) : '';
 
   const overCap = guests > type.cap * rooms;
   const { total, perNight } = calcTotal(type, checkIn, checkOut, guests, rooms);
@@ -192,12 +188,13 @@ function onFormChange() {
       <div class="line"><span>房费合计（${unit}数 × 每晚单价）</span><strong>${money(total)}</strong></div>
       <div class="line"><span>${CONFIG.mealNote}，${CONFIG.depositNote}</span><span>每晚合计 ${money(Math.round(total / nights))}</span></div>
     `;
-    if (lackDate) {
-      html += `<div class="line" style="color:var(--full)"><span>${lackDate.replace(/-/g, '/')} 房源不足，请减少房间数或换日期</span></div>`;
+    if (fullNight) {
+      html += `<div class="line" style="color:var(--full)"><span>${fullNight.replace(/-/g, '/')} 老板已停止接单，请换一天</span></div>`;
     }
     if (overCap) {
       html += `<div class="line" style="color:var(--full)"><span>人数超出房型容量（最多 ${type.cap * rooms} 人）</span></div>`;
     }
+    html += `<div class="line"><span>以上为房价估算，房间是否还有要等老板确认</span></div>`;
   }
   $('summary').innerHTML = html;
 }
@@ -233,13 +230,10 @@ function onSubmit(e) {
     return;
   }
 
-  const orders = loadOrders();
-  for (let i = 0; i < nightCount(checkIn, checkOut); i++) {
-    const ds = addDays(checkIn, i);
-    if (remainOn(typeKey, ds, orders) < rooms) {
-      alert(`${ds} 已经没有 ${rooms} 间了，请换个日期或减少房间数`);
-      return;
-    }
+  const fullNight = firstFullNight(checkIn, checkOut);
+  if (fullNight) {
+    alert(`${fullNight.replace(/-/g, '/')} 老板已经停止接单了，请换个日期`);
+    return;
   }
 
   const { total, nights } = calcTotal(type, checkIn, checkOut, guests, rooms);
@@ -262,8 +256,10 @@ function onSubmit(e) {
     remark
   };
 
-  orders.unshift(order);
-  saveOrders(orders);
+  // 顾客自己这台设备上留一份，方便回头核对；给老板的通知走邮件
+  const myOrders = loadOrders();
+  myOrders.unshift(order);
+  saveOrders(myOrders);
 
   const text =
 `【${CONFIG.name} 预订】
@@ -278,7 +274,9 @@ function onSubmit(e) {
 
   $('orderBox').textContent = text;
   $('orderBox').dataset.text = text;
-  $('successMsg').textContent = '老板会尽快联系您确认，确认后房间才保留。';
+  $('successMsg').textContent = CONFIG.phone
+    ? `申请已经发到老板手机上了，老板会尽快打给您确认。确认后房间才保留，着急可以直接打 ${CONFIG.phone}。`
+    : '申请已经发到老板手机上了，老板会尽快联系您确认。确认后房间才保留。';
 
   // 有配置邮箱接口就顺手发一份，失败了不影响顾客看到订单
   if (CONFIG.formEndpoint) {
